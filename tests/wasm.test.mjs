@@ -9,6 +9,7 @@ import * as esm from '../release/node/index.mjs';
 const require = createRequire(import.meta.url);
 const cjs = require('../release/node');
 const corpus = JSON.parse(await readFile(new URL('./reference.json', import.meta.url), 'utf8'));
+const defenceCorpus = JSON.parse(await readFile(new URL('./defence-reference.json', import.meta.url), 'utf8'));
 const request = () => structuredClone(corpus.fixtures[0].request);
 
 test('CommonJS, ESM, and JSON APIs execute the real WASM binary identically', () => {
@@ -36,6 +37,44 @@ test('alternating players and repeated calls do not share context or caches', ()
   const first = esm.decide(request());
   for (const fixture of corpus.fixtures.slice(0, 5)) esm.decide(fixture.request);
   assert.deepEqual(esm.decide(request()), first);
+});
+
+test('defense corpus: 256 reference decisions and all per-opponent danger estimates', () => {
+  let dangerChecks = 0;
+  for (const fixture of defenceCorpus.fixtures) {
+    const result = esm.decide(fixture.request);
+    assert.equal(result.action.type, 'discard', fixture.name);
+    assert.equal(Math.floor(result.action.tile / 4), fixture.expected.tileType, fixture.name);
+    assert.equal(result.action.riichi, fixture.expected.riichi, fixture.name);
+    assert.equal(result.candidates[0].shanten, fixture.expected.shanten, fixture.name);
+    assert.equal(result.candidates[0].ukeire, fixture.expected.ukeire, fixture.name);
+    for (const expected of fixture.expected.candidates) {
+      const candidate = result.candidates.find((c) => Math.floor(c.tile/4) === Math.floor(expected.tile/4));
+      assert.ok(candidate, `${fixture.name}: missing tile type ${Math.floor(expected.tile/4)}`);
+      for (const seat of fixture.expected.threats) {
+        assert.equal(candidate.danger[seat], expected.danger[seat], `${fixture.name}: tile ${expected.tile}, seat ${seat}`);
+        dangerChecks++;
+      }
+    }
+  }
+  assert.equal(dangerChecks, 3119);
+});
+
+test('seat rotation preserves decisions against riichi and open-hand threats', () => {
+  for (const index of [0, 13, 131, 235]) {
+    const original = defenceCorpus.fixtures[index].request;
+    const expected = esm.decide(original).action;
+    for (const rotation of [1, 2, 3]) {
+      const rotated = structuredClone(original);
+      rotated.table.seat = rotation;
+      rotated.table.dealer = (original.table.dealer + rotation) % 4;
+      rotated.table.players = Array.from({length:4}, (_, seat) => structuredClone(original.table.players[(seat + 4 - rotation) % 4]));
+      for (const player of rotated.table.players) for (const meld of player.melds ?? []) {
+        if (meld.from !== undefined) meld.from = (meld.from + rotation) % 4;
+      }
+      assert.deepEqual(esm.decide(rotated).action, expected, `fixture ${index}, rotation ${rotation}`);
+    }
+  }
 });
 
 test('bundler package executes its own WASM artifact with the same decision', () => {
@@ -74,6 +113,11 @@ test('Njord adapter maps physical IDs, value-only indicators, red fives and reac
   const input = esm.fromNjord(data, { type: 'egress_tileTaken', player: 101, status: { takenTile: data.drawnTile.tile } }, 101);
   assert.deepEqual(input.table.rules.redFives, [19,55,91]);
   assert.deepEqual(input.table.doraIndicators, request().table.doraIndicators);
+  const enriched = esm.fromNjord({ ...data, indicators: [6] },
+    { type: 'egress_tileTaken', player: 101, status: { takenTile: data.drawnTile.tile } },
+    101, { doraIndicatorTiles: [19] });
+  assert.deepEqual(enriched.table.doraIndicatorTiles, [19]);
+  assert.doesNotThrow(() => esm.decide(enriched));
   data.indicators = [1,10,19,28,32];
   assert.deepEqual(esm.fromNjord(data, { type: 'egress_tileTaken', player:101, status:{takenTile:data.drawnTile.tile} },101).table.doraIndicators,[8,17,26,30,33]);
   const result = esm.decide(input);

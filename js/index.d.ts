@@ -10,6 +10,8 @@ export interface TableState {
   tilesRemaining: number; hand: Tile[]; drawnTile?: Tile;
   /** Zero-based TYPES, unlike physical tile IDs in hand/melds/discards. */
   doraIndicators?: number[];
+  /** Optional physical indicators in the same order, for visible red-five accounting. */
+  doraIndicatorTiles?: Tile[];
   players: [Player, Player, Player, Player]; rules?: Rules; meldWasCalled?: boolean;
 }
 export type Action = { type: 'discard'; tile: Tile; riichi?: boolean } | { type: 'meld'; meld: Meld } | { type: 'ron' | 'tsumo' | 'abort' | 'pass' | 'confirm' };
@@ -34,7 +36,7 @@ export interface NjordSnapshot {
 }
 export interface NjordStatus { takenTile?: Tile; discardedTile?: Tile; canTsumo?: boolean; canAbort?: boolean; canRon?: boolean; canKan?: boolean; canRiichi?: boolean | Record<number,number[]>; canChi?: boolean | number[][]; canPon?: boolean | number[][]; canAnkan?: boolean | number[][]; canShominkan?: boolean | [number[],number][]; meld?: NjordMeld; player?: number }
 export interface NjordRequest { type: string; player?: number; meld?: NjordMeld; status?: NjordStatus }
-export interface AdapterOptions { context?: PolicyContext; rules?: Rules; publicPlayers?: Record<number,Partial<Player>> }
+export interface AdapterOptions { context?: PolicyContext; rules?: Rules; publicPlayers?: Record<number,Partial<Player>>; doraIndicatorTiles?: Tile[] }
 /** Snapshot must already reflect the draw/meld being answered. Rich history improves defense. */
 export function fromNjord(snapshot: NjordSnapshot, request: NjordRequest, playerId: number, options?: AdapterOptions): Request;
 export type NjordReaction = { type: 'discardTile'; player: number; tile: Tile; riichi?: boolean } | { type: 'declareMeld'; player: number; meld: NjordMeld } | { type: 'declareRon' | 'declareTsumo' | 'declareKyushukyuhai' | 'pass' | 'confirm'; player: number };

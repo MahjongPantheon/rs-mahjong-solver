@@ -105,6 +105,16 @@ pub fn validate(request: &Request) -> Result<(), BotError> {
   {
     return err("invalid wall count or dora indicator type");
   }
+  if !table.dora_indicator_tiles.is_empty()
+    && (table.dora_indicator_tiles.len() != table.dora_indicators.len()
+      || table
+        .dora_indicator_tiles
+        .iter()
+        .zip(&table.dora_indicators)
+        .any(|(&tile, &ty)| tile > 135 || tile / 4 != ty))
+  {
+    return err("doraIndicatorTiles must match doraIndicators in order and type");
+  }
   if request.legal_actions.is_empty() || request.legal_actions.len() > 256 {
     return err("legalActions must contain 1..256 choices");
   }
@@ -156,6 +166,18 @@ pub fn validate(request: &Request) -> Result<(), BotError> {
   }
   if known(table).iter().any(|&n| n > 4) {
     return err("more than four known copies of a tile type (indicators are counted)");
+  }
+  let mut indicator_seen = [false; 136];
+  for &tile in &table.dora_indicator_tiles {
+    if indicator_seen[tile as usize]
+      || hand_seen[tile as usize]
+      || table.players.iter().any(|p| {
+        p.discards.iter().any(|d| d.tile == tile) || p.melds.iter().any(|m| m.tiles.contains(&tile))
+      })
+    {
+      return err("physical dora indicator overlaps another visible tile");
+    }
+    indicator_seen[tile as usize] = true;
   }
   let has_turn = request
     .legal_actions

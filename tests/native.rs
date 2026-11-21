@@ -37,6 +37,7 @@ fn request(text: &str) -> Request {
       drawn_tile: hand.last().copied(),
       hand: hand.clone(),
       dora_indicators: vec![],
+      dora_indicator_tiles: vec![],
       players: std::array::from_fn(|s| Player {
         score: 25000,
         initial_seat: s as u8,
@@ -157,6 +158,21 @@ fn accepts_a_forced_legal_riichi_choice() {
     riichi: true,
   }];
   assert_eq!(decide(&a).unwrap().action, a.legal_actions[0]);
+}
+
+#[test]
+fn physical_indicators_must_match_types_and_distinct_public_copies() {
+  let mut a = request("123456789m123p11z");
+  a.table.dora_indicators = vec![33];
+  a.table.dora_indicator_tiles = vec![132];
+  assert!(decide(&a).is_ok());
+  a.table.dora_indicator_tiles = vec![128];
+  assert!(decide(&a).unwrap_err().0.contains("match doraIndicators"));
+  a.table.dora_indicators = vec![a.table.hand[0] / 4];
+  a.table.dora_indicator_tiles = vec![a.table.hand[0]];
+  assert!(decide(&a).unwrap_err().0.contains("overlaps"));
+  a.table.dora_indicator_tiles = vec![255];
+  assert!(decide(&a).is_err());
 }
 
 #[test]

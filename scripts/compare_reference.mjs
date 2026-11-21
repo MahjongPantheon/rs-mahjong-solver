@@ -1,0 +1,33 @@
+// Compare all cases without stopping at the first policy difference.
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { decide } = require('../release/node');
+let failed = false;
+const paths = process.argv.length > 2 ? process.argv.slice(2) : ['tests/reference.json', 'tests/defence-reference.json'];
+for (const path of paths) {
+  const corpus = JSON.parse(await readFile(path, 'utf8'));
+  const differences = [];
+  let dangerMatches = 0;
+  let dangerTotal = 0;
+  for (const fixture of corpus.fixtures) {
+    const result = decide(fixture.request);
+    const expected = fixture.expected;
+    const actual = {tileType: Math.floor(result.action.tile / 4), riichi: result.action.riichi,
+      shanten: result.candidates[0]?.shanten, ukeire: result.candidates[0]?.ukeire};
+    if (Object.keys(actual).some((key) => actual[key] !== expected[key])) {
+      differences.push({name: fixture.name, expected: Object.fromEntries(Object.keys(actual).map((key) => [key, expected[key]])), actual});
+    }
+    for (const c of expected.candidates ?? []) {
+      const candidate = result.candidates.find((x) => Math.floor(x.tile/4) === Math.floor(c.tile/4));
+      for (const seat of expected.threats) {
+        dangerTotal++;
+        if (candidate?.danger[seat] === c.danger[seat]) dangerMatches++;
+      }
+    }
+  }
+  console.log(JSON.stringify({path, decisions: corpus.fixtures.length, matching: corpus.fixtures.length - differences.length,
+    dangerMatches, dangerTotal, differences}, null, 2));
+  failed ||= differences.length > 0 || dangerMatches !== dangerTotal;
+}
+process.exitCode = failed ? 1 : 0;

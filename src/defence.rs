@@ -1,9 +1,11 @@
 //! Public-information threat estimates and push/fold borders, following the reference bot.
-use crate::{model::*, placement::Placement, scoring, tiles};
+use crate::{enemy_yaku::Analysis, model::*, placement::Placement, scoring, tiles};
 pub const IGNORE: u16 = u16::MAX;
 
 pub fn threats(table: &TableState) -> Vec<usize> {
-  (0..4)
+  let known = tiles::known(table);
+  (1..4)
+    .map(|offset| (table.seat as usize + offset) % 4)
     .filter(|&seat| {
       if seat == table.seat as usize {
         return false;
@@ -17,7 +19,7 @@ pub fn threats(table: &TableState) -> Vec<usize> {
       if n == 0 {
         return false;
       }
-      let han = open_han(table, seat, None)
+      let han = Analysis::new(table, seat).sure_han(table, seat, &known)
         + p
           .melds
           .iter()
@@ -32,35 +34,6 @@ pub fn threats(table: &TableState) -> Vec<usize> {
         || n >= 3
     })
     .collect()
-}
-fn open_han(table: &TableState, seat: usize, tile: Option<usize>) -> usize {
-  let p = &table.players[seat];
-  let yakuhai: usize = p
-    .melds
-    .iter()
-    .filter(|m| m.kind != MeldKind::Chi)
-    .map(|m| table.valued(seat as u8, m.tiles[0] as usize / 4) as usize)
-    .sum();
-  let all: Vec<_> = p
-    .melds
-    .iter()
-    .flat_map(|m| &m.tiles)
-    .map(|t| *t as usize / 4)
-    .collect();
-  let suit = all.iter().find(|&&t| t < 27).map(|t| t / 9);
-  let flush =
-    suit.is_some_and(|s| all.iter().all(|&t| t >= 27 || t / 9 == s)) && p.melds.len() >= 2;
-  let honor = all.iter().any(|&t| t >= 27);
-  if flush && tile.is_none_or(|t| t >= 27 && honor || Some(t / 9) == suit) {
-    return yakuhai + if honor { 2 } else { 5 };
-  }
-  if all.iter().all(|&t| tiles::simple(t)) && tile.is_none_or(tiles::simple) {
-    return yakuhai + 1;
-  }
-  if p.melds.len() >= 2 && p.melds.iter().all(|m| m.kind != MeldKind::Chi) {
-    return yakuhai + 2;
-  }
-  if yakuhai > 0 { yakuhai } else { 1 }
 }
 pub fn safe_types(table: &TableState, seat: usize) -> [bool; 34] {
   let p = &table.players[seat];
@@ -111,7 +84,20 @@ pub fn assumed_cost(
       .dora_indicators
       .iter()
       .map(|&i| tiles::live(known, tiles::dora_type(i) as usize))
-      .sum();
+      .sum::<u16>()
+      + table
+        .rules
+        .red_fives
+        .iter()
+        .filter(|tile| {
+          !table.hand.contains(tile)
+            && !table.dora_indicator_tiles.contains(tile)
+            && !table.players.iter().any(|p| {
+              p.discards.iter().any(|d| d.tile == **tile)
+                || p.melds.iter().any(|m| m.tiles.contains(tile))
+            })
+        })
+        .count() as u16;
     let kans: Vec<_> = p.melds.iter().filter(|m| m.tiles.len() == 4).collect();
     let other_kans = table
       .players
@@ -134,7 +120,7 @@ pub fn assumed_cost(
         .sum::<usize>()
       + kans
         .iter()
-        .map(|m| table.valued(seat as u8, m.tiles[0] as usize / 4) as usize)
+        .map(|m| usize::from(table.valued(seat as u8, m.tiles[0] as usize / 4) > 0))
         .sum::<usize>()
       + other_kans
       + usize::from(
@@ -158,7 +144,11 @@ pub fn assumed_cost(
       .iter()
       .filter(|m| m.tiles.len() == 4 && (!m.open() || !tiles::simple(m.tiles[0] as usize / 4)))
       .count();
-    let index = open_han(table, seat, Some(t))
+    let han = Analysis::new(table, seat).han_for_tile(table, seat, t, known);
+    if han == 0 {
+      return 0;
+    }
+    let index = han
       + p
         .melds
         .iter()
@@ -188,6 +178,13 @@ pub fn danger(table: &TableState, seat: usize, tile: Tile, known: &[u8; 34]) -> 
     return (0, false);
   }
   let p = &table.players[seat];
+  let yaku = (!p.riichi && !p.melds.is_empty()).then(|| Analysis::new(table, seat));
+  if yaku.as_ref().is_some_and(|a| a.safe(table, seat, t, known)) {
+    return (0, false);
+  }
+  let yaku_bonus = yaku
+    .as_ref()
+    .map_or(0, |a| a.bonus(table, seat, tile, known));
   let revealed = known[t];
   let tanki = tiles::live(known, t) as i32;
   let shanpon = if t >= 27 {
@@ -202,9 +199,9 @@ pub fn danger(table: &TableState, seat: usize, tile: Tile, known: &[u8; 34]) -> 
       return (0, false);
     }
     let value = table.valued(seat as u8, t).min(2) as usize;
-    let late = if table.step() > 15 {
+    let late = if p.discards.len() > 12 {
       2
-    } else if table.step() > 12 {
+    } else if p.discards.len() > 6 {
       1
     } else {
       0
@@ -217,27 +214,6 @@ pub fn danger(table: &TableState, seat: usize, tile: Tile, known: &[u8; 34]) -> 
       second[late][value]
     } else {
       first[late][value]
-    };
-    let flush = p.melds.len() >= 2
-      && p
-        .melds
-        .iter()
-        .flat_map(|m| &m.tiles)
-        .filter(|t| **t / 4 < 27)
-        .map(|t| *t / 4 / 9)
-        .collect::<std::collections::HashSet<_>>()
-        .len()
-        <= 1;
-    let yaku_bonus = if flush {
-      if revealed >= 3 {
-        80
-      } else if revealed == 2 {
-        160
-      } else {
-        240
-      }
-    } else {
-      0
     };
     return (
       (base + (tanki + shanpon) * 12 + i32::from(tiles::dora(table, tile)) * 200 + yaku_bonus)
@@ -275,14 +251,18 @@ pub fn danger(table: &TableState, seat: usize, tile: Tile, known: &[u8; 34]) -> 
   if tanki + shanpon + penchan + kanchan + ryanmen == 0 {
     return (0, false);
   }
-  let suji = if r < 3 {
-    safe[t + 3]
-  } else if r > 5 {
-    safe[t - 3]
-  } else {
-    safe[t - 3] && safe[t + 3]
+  // Suji patterns use the opponent's river, while impossible ryanmen shapes
+  // above also use post-riichi furiten tiles from the other players' rivers.
+  let mut river = [false; 34];
+  for d in &p.discards {
+    river[d.tile as usize / 4] = true;
+  }
+  let suji = |tile: usize| {
+    let base = tile / 9 * 9;
+    let group = tile % 3;
+    river[base + group + 3] || river[base + group] && river[base + group + 6]
   };
-  let kabe = crate::riichi::self_kabe(known, t);
+  let kabe = kabe(known, t);
   let mut value = (tanki + shanpon) * 12
     + (penchan + kanchan) * 3
     + ryanmen * 8
@@ -293,101 +273,51 @@ pub fn danger(table: &TableState, seat: usize, tile: Tile, known: &[u8; 34]) -> 
     } else {
       0
     };
-  let seen_before = known[t].saturating_sub(tiles::counts(&table.hand)[t]) > 0;
-  if kabe {
-    value += if p.riichi {
-      if seen_before { 40 } else { 80 }
-    } else if seen_before {
-      80
-    } else {
-      140
+  let shonpai = known[t] == 1;
+  if let Some(strong) = kabe.filter(|strong| *strong || !tiles::terminal(t)) {
+    value += match (p.melds.iter().any(Meld::open), strong, shonpai) {
+      (false, true, true) => 200,
+      (false, true, false) => 40,
+      (false, false, true) => 120,
+      (false, false, false) => 80,
+      (true, true, true) => 300,
+      (true, true, false) => 60,
+      (true, false, true) => 200,
+      (true, false, false) => 120,
     };
-  } else if suji {
+  } else if suji(t) {
     value += if tiles::terminal(t) {
       if p.riichi {
-        if seen_before { 40 } else { 80 }
-      } else if seen_before {
-        100
-      } else {
+        if shonpai { 80 } else { 40 }
+      } else if shonpai {
         200
+      } else {
+        100
       }
-    } else if p.riichi {
-      120
     } else {
-      160
-    };
-    if p.discards.iter().any(|d| {
-      d.riichi && d.tile as usize / 4 / 9 == t / 9 && (d.tile as usize / 4 % 9).abs_diff(r) == 3
-    }) {
-      if r == 1 || r == 7 {
-        value += 300;
-      } else if r == 2 || r == 6 {
-        value += 400;
+      // The reference replaces the normal suji value with the declaration
+      // trap value; it does not add both. Its rank check spans all suits.
+      if let Some(declared) = p.discards.iter().find(|d| d.riichi) {
+        let d = declared.tile as usize / 4;
+        if d % 9 == 4 && (r == 1 || r == 7) {
+          300
+        } else if (r == 2 || r == 6) && (3..=5).contains(&(d % 9)) && d < 27 && suji(d) {
+          400
+        } else {
+          120
+        }
+      } else if p.melds.iter().any(Meld::open) {
+        160
+      } else {
+        120
       }
-    }
+    };
   }
   if sides > 0 {
-    let discards: Vec<_> = p
-      .discards
-      .iter()
-      .filter(|d| !d.tsumogiri)
-      .map(|d| d.tile as usize / 4)
-      .collect();
-    // Matagi suji around the latest hand discards (one in midgame, two late).
-    if p.discards.len() > 5 {
-      let take = if p.discards.len() > 9 { 2 } else { 1 };
-      if discards.iter().rev().take(take).any(|&d| {
-        d < 27
-          && d / 9 == t / 9
-          && [(r as i32 - 1, r as i32 + 2), (r as i32 - 2, r as i32 + 1)]
-            .iter()
-            .any(|&(a, b)| {
-              a >= 0
-                && b < 9
-                && (d % 9) as i32 > a
-                && ((d % 9) as i32) < b
-                && !safe[base + a as usize]
-                && !safe[base + b as usize]
-            })
-      }) {
-        value += 80;
-      }
-    }
-    for first in 0..4 {
-      let a = base + first;
-      let b = a + 5;
-      if discards.contains(&a)
-        && discards.contains(&b)
-        && (t == a + 1 || t == b - 1)
-        && !safe[a + 1]
-        && !safe[b - 1]
-      {
-        value += 80;
-        break;
-      }
-    }
-    let early: Vec<_> = p
-      .discards
-      .iter()
-      .take(5)
-      .filter(|d| !d.tsumogiri)
-      .map(|d| d.tile as usize / 4)
-      .filter(|&d| d < 27 && d / 9 == t / 9)
-      .collect();
-    if tiles::terminal(t)
-      && early
-        .iter()
-        .any(|&d| (d % 9).abs_diff(r) == 1 || (d % 9).abs_diff(r) == 2)
-    {
-      value -= 80;
-    }
-    if (r == 1 || r == 7)
-      && early
-        .iter()
-        .any(|&d| (d % 9).abs_diff(r) == 1 && !tiles::terminal(d))
-    {
-      value -= 40;
-    }
+    let matagi = matagi(p, t, &river);
+    let aidayonken = aidayonken(p, t);
+    value += i32::from(matagi) * 80 + i32::from(aidayonken) * 80;
+    value += early_bonus(p, t, matagi || aidayonken);
     let mut verified = 0;
     for suit in 0..3 {
       for k in 0..3 {
@@ -407,14 +337,146 @@ pub fn danger(table: &TableState, seat: usize, tile: Tile, known: &[u8; 34]) -> 
     }
     value += (10 - (18 - verified)) * 20;
     if table.dora_indicators.iter().any(|&i| {
-      let d = tiles::dora_type(i) as usize;
+      let d = i as usize;
       d < 27 && d / 9 == t / 9 && (d % 9).abs_diff(r) == 1
     }) {
       value += 80;
     }
   }
-  value += i32::from(tiles::dora(table, tile)) * 200;
+  value += i32::from(tiles::dora(table, tile)) * 200 + yaku_bonus;
   (value.clamp(0, u16::MAX as i32) as u16, sides > 0)
+}
+
+/// The upstream full/weak wall matrix. Partial walls do not add base danger.
+fn kabe(known: &[u8; 34], tile: usize) -> Option<bool> {
+  const STRONG: &[(&[usize], &[usize])] = &[
+    (&[1], &[0]),
+    (&[2], &[0, 1]),
+    (&[6], &[7, 8]),
+    (&[7], &[8]),
+    (&[0, 3], &[2, 3]),
+    (&[1, 3], &[2]),
+    (&[1, 4], &[2, 3]),
+    (&[2, 4], &[3]),
+    (&[2, 5], &[3, 4]),
+    (&[3, 5], &[4]),
+    (&[3, 6], &[4, 5]),
+    (&[4, 6], &[5]),
+    (&[4, 7], &[5, 6]),
+    (&[5, 7], &[6]),
+    (&[5, 8], &[6, 7]),
+  ];
+  const WEAK: &[(&[usize], &[usize])] = &[
+    (&[3], &[1, 2]),
+    (&[4], &[2, 6]),
+    (&[5], &[6, 7]),
+    (&[1, 5], &[3]),
+    (&[2, 6], &[4]),
+    (&[3, 7], &[5]),
+  ];
+  let base = tile / 9 * 9;
+  for (matrix, strong) in [(STRONG, true), (WEAK, false)] {
+    if matrix.iter().any(|(walls, blocked)| {
+      blocked.contains(&(tile % 9)) && walls.iter().all(|&w| known[base + w] == 4)
+    }) {
+      return Some(strong);
+    }
+  }
+  None
+}
+
+pub fn strong_kabe(known: &[u8; 34], tile: usize) -> bool {
+  tile < 27 && kabe(known, tile) == Some(true)
+}
+
+fn matagi(p: &Player, tile: usize, river: &[bool; 34]) -> bool {
+  if p.discards.len() <= 5 {
+    return false;
+  }
+  let take = if p.discards.len() > 9 { 2 } else { 1 };
+  let base = tile / 9 * 9;
+  p.discards
+    .iter()
+    .rev()
+    .filter(|d| !d.tsumogiri)
+    .take(take)
+    .any(|d| {
+      let d = d.tile as usize / 4;
+      d < 27
+        && d / 9 == tile / 9
+        && (0..6).any(|low| {
+          (d == base + low + 1 || d == base + low + 2)
+            && (tile == base + low || tile == base + low + 3)
+            && !river[base + low]
+            && !river[base + low + 3]
+        })
+    })
+}
+
+fn active_discards(p: &Player) -> &[Discard] {
+  p.discards
+    .iter()
+    .rposition(|d| !d.tsumogiri)
+    .map_or(&[], |i| &p.discards[..=i])
+}
+
+fn aidayonken(p: &Player, tile: usize) -> bool {
+  let discards = active_discards(p);
+  let has = |rank| {
+    discards
+      .iter()
+      .any(|d| d.tile as usize / 4 == tile / 9 * 9 + rank)
+  };
+  // Upstream compares list(set intersection) to an ordered pattern. With its
+  // integer ranks only [1, 6] and [2, 7] pass that comparison; [3, 8] and
+  // [4, 9] iterate in reverse order. Preserve the measured reference behavior.
+  (0..2).any(|low| {
+    has(low)
+      && has(low + 5)
+      && !has(low + 1)
+      && !has(low + 4)
+      && (tile % 9 == low + 1 || tile % 9 == low + 4)
+  })
+}
+
+fn early_bonus(p: &Player, tile: usize, other_bonus: bool) -> i32 {
+  if ![0, 1, 7, 8].contains(&(tile % 9)) {
+    return 0;
+  }
+  let discards = active_discards(p);
+  let central: Vec<_> = discards
+    .iter()
+    .map(|d| d.tile as usize / 4)
+    .filter(|&t| tiles::simple(t))
+    .collect();
+  let latest: Vec<_> = discards
+    .iter()
+    .rev()
+    .filter(|d| !d.tsumogiri)
+    .take(3)
+    .map(|d| d.tile as usize / 4)
+    .collect();
+  if discards.len() <= 5 || central.len() <= 3 || latest.len() < 3 {
+    return 0;
+  }
+  for &d in central.iter().take((central.len() - 3).min(3)) {
+    if d / 9 != tile / 9 || latest.contains(&d) {
+      continue;
+    }
+    let r = tile % 9;
+    if !other_bonus {
+      if (d % 9 == 1 && r == 0) || (d % 9 == 7 && r == 8) {
+        return -80;
+      }
+      if (d % 9 == 2 && r <= 1) || (d % 9 == 6 && r >= 7) {
+        return -60;
+      }
+    }
+    if d % 9 == 4 && (r == 0 || r == 8) {
+      return 80;
+    }
+  }
+  0
 }
 
 pub fn annotate(
@@ -478,20 +540,28 @@ pub fn annotate(
       };
       scale[(1 + dora).min(10)]
     };
+    let mut any_ryanmen = false;
     for &seat in threats {
       let (danger, ryanmen) = danger(table, seat, option.tile, known);
+      any_ryanmen |= ryanmen;
       option.danger[seat] = danger;
-      let enemy = assumed_cost(table, seat, option.tile, ryanmen, known);
+      let enemy = assumed_cost(table, seat, option.tile, any_ryanmen, known);
+      if danger == 0 || enemy == 0 {
+        option.danger_border[seat] = IGNORE;
+        continue;
+      }
       let ratio = our_cost as f64 / enemy.max(1) as f64 * 100.0;
       let avg = if option.ukeire > 0 {
         option.second_ukeire as f64 / f64::from(option.ukeire)
       } else {
         0.0
       };
-      let mut border = if danger == 0 || placement.must_push(threats, option.shanten, our_cost) {
+      let mut border = if danger == 0 {
         IGNORE
       } else if our_cost == 0 {
         0
+      } else if option.shanten <= 2 && placement.must_push(threats, option.shanten, our_cost) {
+        IGNORE
       } else {
         border(option.shanten, option.ukeire, avg, ratio)
       };
@@ -499,11 +569,13 @@ pub fn annotate(
         border = tune(border, -2);
       }
       border = tune(border, placement.danger_modifier());
-      if option.shanten == 0 && table.step() > 12 || option.shanten == 2 && table.step() > 10 {
-        border = tune(border, -1);
-      }
       if option.shanten == 0 && table.step() > 15 || option.shanten == 1 && table.step() > 12 {
         border = tune(border, -2);
+      } else if (option.shanten == 0 && table.step() > 12
+        || option.shanten == 2 && table.step() > 10)
+        && border != IGNORE
+      {
+        border = tune(border, -1);
       }
       if option.shanten == 2 && table.step() > 12 {
         border = 0;
@@ -568,15 +640,30 @@ pub fn weighted_danger(
   threats: &[usize],
   known: &[u8; 34],
 ) -> u64 {
+  let mut any_ryanmen = false;
   let costs: Vec<_> = threats
     .iter()
-    .map(|&s| assumed_cost(table, s, option.tile, true, known) as u64)
+    .map(|&s| {
+      any_ryanmen |= danger(table, s, option.tile, known).1;
+      if option.danger[s] == 0 {
+        0
+      } else {
+        assumed_cost(table, s, option.tile, any_ryanmen, known) as u64
+      }
+    })
     .collect();
   let max = costs.iter().max().copied().unwrap_or(1);
-  threats
+  let relevant: Vec<_> = threats
     .iter()
     .zip(costs)
-    .filter(|(_, c)| *c * 100 >= max * 40)
+    .filter(|(_, c)| *c > 0 && *c * 100 >= max * 40)
+    .collect();
+  // Scale the reference's 1.0/0.8 factors by five to keep comparisons exact
+  // without rounding floating point scores.
+  let multiplier = if relevant.len() > 1 { 4 } else { 5 };
+  relevant
+    .into_iter()
     .map(|(&s, c)| u64::from(option.danger[s]) * c)
-    .sum()
+    .sum::<u64>()
+    * multiplier
 }

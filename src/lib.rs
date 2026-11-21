@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 mod defence;
 mod efficiency;
+mod enemy_yaku;
 mod model;
 mod placement;
 mod policy;

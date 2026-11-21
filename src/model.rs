@@ -108,6 +108,9 @@ pub struct TableState {
   /// Zero-based tile TYPES (0..=33), not physical copies. They are counted as visible.
   #[serde(default)]
   pub dora_indicators: Vec<u8>,
+  /// Optional physical indicators, aligned with dora_indicators, for red visibility.
+  #[serde(default)]
+  pub dora_indicator_tiles: Vec<Tile>,
   pub players: [Player; 4],
   #[serde(default)]
   pub rules: Rules,

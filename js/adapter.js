@@ -58,6 +58,7 @@ function fromNjord(snapshot, request, playerId, options = {}) {
     hand, drawnTile: snapshot.drawnTile?.player === playerId ? snapshot.drawnTile.tile : undefined,
     // Despite the field name, Njord getIndicators() returns one-based DORA values.
     // Recover the actual public indicator before passing it to the policy/scorer.
+    doraIndicatorTiles: options.doraIndicatorTiles ?? [],
     doraIndicators: (snapshot.indicators ?? []).map((tile) => {
       if (!Number.isInteger(tile) || tile < 1 || tile > 34) throw new Error('Invalid Njord dora value');
       const type = tile - 1;

@@ -71,7 +71,7 @@ pub fn should_riichi(
   }
   let wait = choice.waits[0] as usize;
   let rank = wait % 9;
-  let suji = self_suji(table, wait);
+  let suji = self_suji(table, wait, Some(choice.tile));
   let kabe = self_kabe(known, wait);
   let (tanki, pairs) = wait_kind(table, &hand, wait as u8);
   if min_dama > 0 {
@@ -163,29 +163,20 @@ pub fn should_riichi(
   true
 }
 
-pub fn self_suji(table: &TableState, t: usize) -> bool {
+pub fn self_suji(table: &TableState, t: usize, discard: Option<Tile>) -> bool {
   if t >= 27 {
     return false;
   }
-  let has = |i: usize| table.me().discards.iter().any(|d| d.tile as usize / 4 == i);
+  let has = |i: usize| {
+    discard.is_some_and(|d| d as usize / 4 == i)
+      || table.me().discards.iter().any(|d| d.tile as usize / 4 == i)
+  };
   let base = t / 9 * 9;
-  let rank = t % 9;
-  if rank < 3 {
-    has(t + 3)
-  } else if rank > 5 {
-    has(t - 3)
-  } else {
-    has(base + rank - 3) && has(base + rank + 3)
-  }
+  let group = t % 3;
+  has(base + group + 3) || has(base + group) && has(base + group + 6)
 }
 pub fn self_kabe(known: &[u8; 34], t: usize) -> bool {
-  if t >= 27 {
-    return false;
-  }
-  let r = t % 9;
-  let left = r < 2 || known[t - 1] == 4 || known[t - 2] == 4;
-  let right = r > 6 || known[t + 1] == 4 || known[t + 2] == 4;
-  left && right
+  crate::defence::strong_kabe(known, t)
 }
 pub fn wait_kind(table: &TableState, hand: &[Tile], wait: u8) -> (bool, bool) {
   let mut tiles: Vec<_> = hand.iter().map(|t| (t / 4 + 1) as i8).collect();

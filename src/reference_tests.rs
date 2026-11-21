@@ -135,3 +135,75 @@ fn seven_pairs_is_selected_using_the_reference_hand_structure_rule() {
   let own = tiles::counts(&hand);
   assert_eq!(e.waits(&hand, &own, true).1, vec![33]);
 }
+
+#[test]
+fn riichi_cost_counts_a_double_wind_kan_once_for_the_fu_bonus() {
+  let mut t = table();
+  t.dora_indicators.clear();
+  t.rules.red_fives.clear();
+  t.players[1].riichi = true;
+  t.players[1].ippatsu = true;
+  t.players[1].melds.push(Meld {
+    kind: MeldKind::Ankan,
+    tiles: vec![108, 109, 110, 111],
+    called_tile: None,
+    from: None,
+  });
+  assert_eq!(t.valued(1, 27), 2);
+  assert_eq!(
+    defence::assumed_cost(&t, 1, 132, false, &tiles::known(&t)),
+    12000
+  );
+}
+
+#[test]
+fn defensive_components_match_the_python_oracle() {
+  let corpus: serde_json::Value =
+    serde_json::from_str(include_str!("../tests/defence-reference.json")).unwrap();
+  let mut differences = Vec::new();
+  let mut checked = 0;
+  for f in corpus["fixtures"].as_array().unwrap() {
+    let table: TableState = serde_json::from_value(f["request"]["table"].clone()).unwrap();
+    let expected_threats: Vec<usize> =
+      serde_json::from_value(f["expected"]["threats"].clone()).unwrap();
+    let actual = defence::threats(&table);
+    if actual != expected_threats {
+      differences.push(format!(
+        "{} threats: {:?} != {:?}",
+        f["name"], actual, expected_threats
+      ));
+    }
+    let known = tiles::known(&table);
+    for candidate in f["expected"]["candidates"].as_array().unwrap() {
+      let tile = candidate["tile"].as_u64().unwrap() as Tile;
+      for &seat in &expected_threats {
+        let danger = defence::danger(&table, seat, tile, &known).0;
+        let expected = candidate["danger"][seat].as_u64().unwrap() as u16;
+        checked += 1;
+        if danger != expected {
+          differences.push(format!(
+            "{} tile {} seat {} danger: {} != {}",
+            f["name"], tile, seat, danger, expected
+          ));
+        }
+        for (field, ryanmen) in [("cost", false), ("ryanmenCost", true)] {
+          let cost = defence::assumed_cost(&table, seat, tile, ryanmen, &known);
+          let expected = candidate[field][seat].as_i64().unwrap() as i32;
+          if cost != expected {
+            differences.push(format!(
+              "{} tile {} seat {} {}: {} != {}",
+              f["name"], tile, seat, field, cost, expected
+            ));
+          }
+        }
+      }
+    }
+  }
+  assert!(checked > 2000);
+  assert!(
+    differences.is_empty(),
+    "{} mismatches:\n{}",
+    differences.len(),
+    differences.join("\n")
+  );
+}

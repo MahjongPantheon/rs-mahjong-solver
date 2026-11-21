@@ -65,6 +65,8 @@ The native library does not depend on wasm-bindgen unless the `wasm` feature is 
 
 - Hand, meld and discard tiles are physical IDs `0..135`; concealed `hand` excludes melds.
 - Dora indicators and `safeTileTypes` are **zero-based types** `0..33`.
+- Optional `doraIndicatorTiles` supplies the corresponding physical indicators in
+  the same order, allowing exact visible red-dora accounting. Types remain required.
 - `players` is a fixed four-seat array, indexed by `seat`, not a player-ID map.
 - `dealer` is a fixed seat index. `roundIndex=0` is East 1, `7` is South 4.
 - Red fives default to Tenhou's physical IDs `16,52,88`. The Njord adapter explicitly
@@ -86,6 +88,9 @@ riichi announcement turns, ippatsu and known safe tile types. Njord's current sn
 does not include all of that history. The adapter accepts `options.publicPlayers` to
 enrich it from public engine events; it never infers missing opponents' hands. Without
 that enrichment, post-riichi safety and discard-pattern analysis have less information.
+Include temporary furiten safety in `safeTileTypes`. The adapter also accepts
+`options.doraIndicatorTiles` when physical indicators are available; type-only values
+cannot reveal whether an indicator is a red five.
 
 ## Policy and fidelity
 
@@ -97,8 +102,9 @@ matagi/aidayonken patterns, push/fold borders, and final-round placement rules.
 
 Exact move-for-move parity across the full upstream test suite is **not established**.
 See [docs/parity.md](docs/parity.md) for the tested corpus and remaining differences.
-This matters especially for speculative open-hand yaku inference and fine danger bonuses.
-Do not interpret passing wrapper tests as a claim of upstream playing strength.
+The current oracle checks 296 exact decisions, 3,119 danger estimates and 6,238
+threat-cost estimates. Next gaps include one-shanten hypothetical values, fine tanki
+tie breaks and broader call/kan coverage. This is not a playing-strength benchmark.
 
 The reference's default abort on offered kyuushu kyuuhai is retained; kokushi is not an
 offensive target. Riichi-rust's combined shanten includes kokushi/seven pairs; the port

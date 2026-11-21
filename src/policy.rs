@@ -378,6 +378,21 @@ fn rank(
     && choices.iter().any(|x| {
       !strategy::suitable(context, x.tile as usize / 4) && defence::acceptable(x, threats)
     });
+  if min == 0 && !forced {
+    // Upstream uses value, furiten and danger before efficiency for tenpai.
+    // Keep the original descending-type traversal for exact ties.
+    choices.sort_by_key(|x| {
+      (
+        !defence::acceptable(x, threats),
+        x.shanten,
+        std::cmp::Reverse(x.expected_value),
+        x.furiten,
+        defence::weighted_danger(table, x, threats, known),
+        std::cmp::Reverse(x.ukeire),
+      )
+    });
+    return choices;
+  }
   let best_second = choices
     .iter()
     .filter(|x| x.shanten == min && x.ukeire + width >= best_ukeire)
@@ -385,6 +400,17 @@ fn rank(
     .max()
     .unwrap_or(0);
   let second_border = (best_second as f64 * 0.25).round_ties_even() as u32;
+  let min_dora = choices
+    .iter()
+    .filter(|x| {
+      defence::acceptable(x, threats)
+        && x.shanten == min
+        && x.ukeire + width >= best_ukeire
+        && x.second_ukeire + second_border >= best_second
+    })
+    .map(|x| tiles::dora(table, x.tile))
+    .min()
+    .unwrap_or(0);
   let isolated = tiles::counts(&table.hand);
   choices.sort_by_key(|x| {
     let remaining: Vec<_> = table
@@ -403,6 +429,8 @@ fn rank(
     let efficiency = if min == 0 {
       0
     } else if x.ukeire + width < best_ukeire || x.second_ukeire + second_border < best_second {
+      2
+    } else if min >= 2 && tiles::dora(table, x.tile) > min_dora {
       1
     } else {
       0
@@ -418,10 +446,10 @@ fn rank(
       return (
         u8::from(!defence::acceptable(x, threats)),
         u8::from(!unsuitable),
-        0,
+        (0, defence::weighted_danger(table, x, threats, known)),
         x.shanten,
         0,
-        0,
+        (0, 0),
         std::cmp::Reverse(0),
         std::cmp::Reverse(x.ukeire),
         false,
@@ -432,10 +460,17 @@ fn rank(
     (
       u8::from(!defence::acceptable(x, threats)),
       u8::from(forced && !unsuitable),
-      u8::from(bad_yaku),
+      (u8::from(bad_yaku), 0),
       if forced { 0 } else { x.shanten },
       efficiency,
-      offense,
+      (
+        if threats.is_empty() {
+          0
+        } else {
+          defence::weighted_danger(table, x, threats, known)
+        },
+        offense,
+      ),
       std::cmp::Reverse(x.second_ukeire),
       std::cmp::Reverse(x.ukeire),
       x.furiten,
