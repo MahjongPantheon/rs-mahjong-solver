@@ -8,12 +8,25 @@ pub fn should_riichi(
   known: &[u8; 34],
 ) -> bool {
   if choice.shanten != 0
-    || choice.ukeire == 0
     || table.open()
     || table.me().riichi
     || table.me().score < 1000
     || table.tiles_remaining <= 4
   {
+    return false;
+  }
+  // Upstream emulates this discard without adding it to the public revealed
+  // counter. Riichi's live-wait and kabe checks use that temporary visibility;
+  // candidate efficiency and tanki ranking retain their earlier snapshot.
+  let mut remaining_known = *known;
+  let discarded = choice.tile as usize / 4;
+  remaining_known[discarded] = remaining_known[discarded].saturating_sub(1);
+  let n: u16 = choice
+    .waits
+    .iter()
+    .map(|&w| tiles::live(&remaining_known, w as usize))
+    .sum();
+  if n == 0 {
     return false;
   }
   if table.step() == 0 && !table.meld_was_called {
@@ -38,10 +51,9 @@ pub fn should_riichi(
   let min_dama = dama.iter().filter(|&&c| c > 0).min().copied().unwrap_or(0);
   let min_reach = reach.iter().filter(|&&c| c > 0).min().copied().unwrap_or(0);
   let all_yaku = dama.iter().all(|&c| c > 0);
-  if let Some(force) = Placement::new(table).riichi(all_yaku, choice.ukeire, min_reach, min_dama) {
+  if let Some(force) = Placement::new(table).riichi(all_yaku, n, min_reach, min_dama) {
     return force;
   }
-  let n = choice.ukeire;
   let step = table.step();
   let dealer = table.dealer();
   if choice.waits.len() > 1 {
@@ -72,7 +84,7 @@ pub fn should_riichi(
   let wait = choice.waits[0] as usize;
   let rank = wait % 9;
   let suji = self_suji(table, wait, Some(choice.tile));
-  let kabe = self_kabe(known, wait);
+  let kabe = self_kabe(&remaining_known, wait);
   let (tanki, pairs) = wait_kind(table, &hand, wait as u8);
   if min_dama > 0 {
     if wait >= 27 {

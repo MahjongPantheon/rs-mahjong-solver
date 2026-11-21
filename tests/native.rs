@@ -330,8 +330,15 @@ fn discard_returns_caller_owned_hand_metrics_and_validates_them() {
 fn chi_pon_reference_decisions_and_post_call_plans() {
   let corpus: serde_json::Value =
     serde_json::from_str(include_str!("call-reference.json")).unwrap();
+  let upstream: serde_json::Value =
+    serde_json::from_str(include_str!("upstream-call-reference.json")).unwrap();
   let mut post_calls = 0;
-  for fixture in corpus["fixtures"].as_array().unwrap() {
+  for fixture in corpus["fixtures"]
+    .as_array()
+    .unwrap()
+    .iter()
+    .chain(upstream["fixtures"].as_array().unwrap())
+  {
     let request: Request = serde_json::from_value(fixture["request"].clone()).unwrap();
     let result = decide(&request).unwrap();
     let expected = &fixture["expected"];
@@ -388,7 +395,7 @@ fn chi_pon_reference_decisions_and_post_call_plans() {
       post_calls += 1;
     }
   }
-  assert_eq!(post_calls, 174);
+  assert_eq!(post_calls, 341);
 }
 
 #[test]
@@ -450,4 +457,60 @@ fn wider_shanten_discards_and_retained_opening_plans_match_reference() {
       fixture["name"]
     );
   }
+}
+
+#[test]
+fn riichi_checks_use_hypothetical_discard_visibility() {
+  let corpus: serde_json::Value =
+    serde_json::from_str(include_str!("riichi-visibility-reference.json")).unwrap();
+  let mut flags = 0;
+  for fixture in corpus["fixtures"].as_array().unwrap() {
+    let request: Request = serde_json::from_value(fixture["request"].clone()).unwrap();
+    let result = decide(&request).unwrap();
+    let expected = &fixture["expected"];
+    let name = fixture["name"].as_str().unwrap();
+    assert!(
+      request.legal_actions.contains(&result.action),
+      "{name} legality"
+    );
+    let best = &result.candidates[0];
+    assert_eq!(
+      result.action,
+      Action::Discard {
+        tile: best.tile,
+        riichi: expected["riichi"].as_bool().unwrap()
+      },
+      "{name} action"
+    );
+    assert_eq!(
+      u64::from(best.tile / 4),
+      expected["tileType"].as_u64().unwrap(),
+      "{name} tile"
+    );
+    assert_eq!(
+      i64::from(best.shanten),
+      expected["shanten"].as_i64().unwrap(),
+      "{name} shanten"
+    );
+    assert_eq!(
+      u64::from(best.ukeire),
+      expected["ukeire"].as_u64().unwrap(),
+      "{name} ukeire"
+    );
+    for c in fixture["riichiCandidates"].as_array().unwrap() {
+      let candidate = result
+        .candidates
+        .iter()
+        .find(|x| u64::from(x.tile) == c["tile"].as_u64().unwrap())
+        .unwrap();
+      assert_eq!(
+        candidate.with_riichi,
+        c["withRiichi"].as_bool().unwrap(),
+        "{name}: tile {}",
+        candidate.tile
+      );
+      flags += 1;
+    }
+  }
+  assert_eq!(flags, 432);
 }

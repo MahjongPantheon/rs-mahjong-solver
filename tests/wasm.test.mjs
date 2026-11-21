@@ -150,10 +150,11 @@ test('hand metrics cross object/JSON APIs and the Njord adapter without hidden s
 });
 
 const callCorpus = JSON.parse(await readFile(new URL('./call-reference.json', import.meta.url), 'utf8'));
+const upstreamCalls = JSON.parse(await readFile(new URL('./upstream-call-reference.json', import.meta.url), 'utf8'));
 
-test('call corpus: exact chi/pon choices, opening strategies and 174 legal follow-up discards', () => {
+test('call corpora: exact chi/pon choices, opening strategies and 341 legal follow-up discards', () => {
   let postCalls = 0;
-  for (const fixture of callCorpus.fixtures) {
+  for (const fixture of [...callCorpus.fixtures, ...upstreamCalls.fixtures]) {
     const result = esm.decide(fixture.request);
     const expected = fixture.expected;
     assert.deepEqual(result.action, expected.action, `${fixture.name}: action`);
@@ -173,7 +174,7 @@ test('call corpus: exact chi/pon choices, opening strategies and 174 legal follo
       postCalls++;
     }
   }
-  assert.equal(postCalls, 174);
+  assert.equal(postCalls, 341);
 });
 
 test('call decisions preserve seat rotation and ignore the order of legal alternatives', () => {
@@ -233,6 +234,26 @@ test('strategy corpus: 131 upstream unit-test shapes across six game stages', as
     assert.equal(result.context.strategy, fixture.expected.strategy, `${fixture.name}: ${fixture.origin}`);
     assert.equal(result.context.suit, fixture.expected.suit, `${fixture.name}: ${fixture.origin}`);
   }
+});
+
+test('riichi corpus: hypothetical discard visibility, partial walls and existing walls', async () => {
+  const corpus = JSON.parse(await readFile(new URL('./riichi-visibility-reference.json', import.meta.url), 'utf8'));
+  let flags = 0;
+  for (const fixture of corpus.fixtures) {
+    const result = esm.decide(fixture.request);
+    const expected = fixture.expected;
+    assert.equal(result.action.type, 'discard', fixture.name);
+    assert.equal(Math.floor(result.action.tile / 4), expected.tileType, fixture.name);
+    assert.equal(result.action.riichi, expected.riichi, fixture.name);
+    assert.equal(result.candidates[0].shanten, expected.shanten, fixture.name);
+    assert.equal(result.candidates[0].ukeire, expected.ukeire, fixture.name);
+    for (const c of fixture.riichiCandidates) {
+      const candidate = result.candidates.find((x) => x.tile === c.tile);
+      assert.equal(candidate?.withRiichi, c.withRiichi, `${fixture.name}: tile ${c.tile}`);
+      flags++;
+    }
+  }
+  assert.equal(flags, 432);
 });
 
 test('bundler package executes its own WASM artifact with the same decision', () => {

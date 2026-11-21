@@ -5,12 +5,14 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { decide } = require('../release/node');
 let failed = false;
-const paths = process.argv.length > 2 ? process.argv.slice(2) : ['tests/reference.json', 'tests/defence-reference.json', 'tests/shanten-reference.json', 'tests/tenpai-reference.json', 'tests/kan-reference.json', 'tests/call-reference.json', 'tests/wide-reference.json', 'tests/strategy-reference.json', 'tests/discard-strategy-reference.json'];
+const paths = process.argv.length > 2 ? process.argv.slice(2) : ['tests/reference.json', 'tests/defence-reference.json', 'tests/shanten-reference.json', 'tests/tenpai-reference.json', 'tests/kan-reference.json', 'tests/call-reference.json', 'tests/wide-reference.json', 'tests/strategy-reference.json', 'tests/discard-strategy-reference.json', 'tests/upstream-call-reference.json', 'tests/riichi-visibility-reference.json'];
 for (const path of paths) {
   const corpus = JSON.parse(await readFile(path, 'utf8'));
   const differences = [];
   let dangerMatches = 0;
   let dangerTotal = 0;
+  let riichiMatches = 0;
+  let riichiTotal = 0;
   for (const fixture of corpus.fixtures) {
     const result = decide(fixture.request);
     const expected = fixture.expected;
@@ -39,6 +41,16 @@ for (const path of paths) {
         differences.push({name: fixture.name, expected: Object.fromEntries(Object.keys(actual).map((key) => [key, expected[key]])), actual});
       }
     }
+    const riichiDifferences = [];
+    for (const c of fixture.riichiCandidates ?? []) {
+      const candidate = result.candidates.find((x) => x.tile === c.tile);
+      riichiTotal++;
+      if (candidate?.withRiichi === c.withRiichi) riichiMatches++;
+      else riichiDifferences.push({expected:c, actual:candidate?.withRiichi});
+    }
+    if (riichiDifferences.length && !differences.some((d) => d.name === fixture.name)) {
+      differences.push({name:fixture.name, riichiDifferences});
+    }
     for (const c of expected.candidates ?? []) {
       const candidate = result.candidates.find((x) => Math.floor(x.tile/4) === Math.floor(c.tile/4));
       for (const seat of expected.threats) {
@@ -48,7 +60,7 @@ for (const path of paths) {
     }
   }
   console.log(JSON.stringify({path, decisions: corpus.fixtures.length, matching: corpus.fixtures.length - differences.length,
-    dangerMatches, dangerTotal, differences}, null, 2));
-  failed ||= differences.length > 0 || dangerMatches !== dangerTotal;
+    dangerMatches, dangerTotal, riichiMatches, riichiTotal, differences}, null, 2));
+  failed ||= differences.length > 0 || dangerMatches !== dangerTotal || riichiMatches !== riichiTotal;
 }
 process.exitCode = failed ? 1 : 0;

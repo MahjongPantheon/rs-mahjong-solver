@@ -110,15 +110,17 @@ matagi/aidayonken patterns, push/fold borders, and final-round placement rules.
 
 Exact move-for-move parity across the full upstream test suite is **not established**.
 See [docs/parity.md](docs/parity.md) for the tested corpus and remaining differences.
-The current oracle checks 952 exact discard decisions, 245 kan declaration decisions,
-272 exact call decisions with 174 follow-up discards, 786 strategy/suit activations,
+The current oracle checks 1,168 exact discard decisions, 245 kan declaration decisions,
+536 exact call decisions with 341 follow-up discards, 786 strategy/suit activations,
 3,119 danger estimates, 6,238 threat-cost estimates, 828 detailed one-shanten forecasts,
-360 tenpai candidate assessments and 96 controlled-metric ranking cases. Tanki priorities cover value, furiten, live waits,
+360 tenpai candidate assessments, 432 visibility-focused riichi flags and
+96 controlled-metric ranking cases. Tanki priorities cover value, furiten, live waits,
 suji/kabe and decomposition order. Calls cover same-shanten strategy improvements,
 yakuhai/atodzuke viability, kuikae, defense, placement and opening-plan selection.
 Wider-hand selection covers staged efficiency filters, dora retention and isolation;
-open tanyao distinguishes live from exhausted no-yaku waits. Further policy validation
-covers combinations beyond these snapshots. Calculation-library differences, full-history
+open tanyao distinguishes live from exhausted no-yaku waits. Riichi checks use
+the reference's hypothetical-discard visibility for live waits and kabe. Further policy
+validation covers combinations beyond these snapshots. Calculation-library differences, full-history
 ingestion, replay, Tenhou networking and logging/statistics services are outside scope.
 This is not a playing-strength benchmark.
 

@@ -18,7 +18,9 @@ Runtime calculations reuse the pinned MahjongPantheon/riichi-rust dependency.
 | Two-or-more-shanten offense, defense and retained plans | 256 | 256 |
 | Strategy activation on upstream unit-test shapes | 786 | 786 |
 | Own-turn tanyao, yakuhai and chinitsu discards | 12 | 12 |
-| Total | 2,255 | 2,255 |
+| Adapted upstream chi/pon test opportunities | 264 | 264 |
+| Riichi hypothetical-discard visibility and wall controls | 216 | 216 |
+| Total | 2,735 | 2,735 |
 
 The 256 defense cases in `tests/defence-reference.json` also verify **3,119 exact
 per-opponent tile-danger estimates**, **6,238 assumed hand-cost estimates** (with
@@ -87,6 +89,28 @@ to check full discard or call decisions. `tests/discard-strategy-reference.json`
 adds **12 own-turn decisions** covering live versus exhausted no-yaku tanyao waits,
 retaining the only yakuhai pair, and discarding an unsuitable chinitsu pair.
 
+The adapted upstream call corpus (`tests/upstream-call-reference.json`, seed
+20261130) captures **73 distinct opportunities while running the upstream strategy
+and kan tests** (94 passed, three skipped), then rebuilds them with fresh physical
+copies and four public-table allocations. It retains fixed melds, the offered
+source, indicators, open plans and rule settings. One shape exceeds four copies
+of a tile, and six have no legal chi/pon; neither provides a legal call oracle.
+The resulting **264 exact call decisions** all matched before this pass, including
+**167 additional post-call discards**. This checks decisions beyond the earlier
+activation-only corpus without importing upstream test history into the library.
+Each fixture records its originating test and line.
+
+The riichi visibility corpus (`tests/riichi-visibility-reference.json`) checks
+**216 whole decisions and 432 tenpai-candidate riichi flags** across all three
+suits, dealer/non-dealer hands and three game stages. It compares walls completed
+only by the proposed discard against partial walls and walls already fully public.
+It improved from **180/216 to 216/216** matching decisions after reproducing the
+reference's hypothetical-discard visibility: riichi wait counts and kabe remove
+that tile from concealed visibility before it enters the public revealed counter.
+Candidate efficiency and tanki ranking use their own earlier snapshot. This is a
+policy simulation detail; it does not change either calculation library or the
+caller's public table.
+
 The first defense comparison matched 122/128 decisions and 1,696/2,026 danger
 estimates. The defense port now matches all of those cases, plus the open-hand cases.
 
@@ -110,13 +134,16 @@ python scripts/generate_wide_reference.py ../tenhou-python-bot tests/wide-refere
 python scripts/generate_strategy_reference.py ../tenhou-python-bot tests/strategy-reference.json
 python scripts/generate_discard_strategy_reference.py ../tenhou-python-bot tests/discard-strategy-reference.json
 python scripts/generate_ranking_reference.py ../tenhou-python-bot tests/ranking-reference.json tests/wide-reference.json
+python scripts/generate_upstream_call_reference.py ../tenhou-python-bot tests/upstream-call-reference.json
+python scripts/generate_riichi_visibility_reference.py ../tenhou-python-bot tests/riichi-visibility-reference.json
 ./build.sh
 node scripts/compare_reference.mjs
 ```
 
 The comparator reports every whole-decision mismatch and a danger-match count,
-then exits unsuccessfully if any differ. Defense fixtures keep one case per line
-to bound generated diffs. Python and its dependencies are development-only and
+plus candidate riichi flags where provided, then exits unsuccessfully if any differ.
+The adapted-call generator also requires pytest to run its upstream source tests.
+Defense fixtures keep one case per line to bound generated diffs. Python and its dependencies are development-only and
 are not required by builds, tests using checked-in fixtures, or runtime calls.
 
 ## Defense behavior ported
@@ -174,6 +201,8 @@ are not required by builds, tests using checked-in fixtures, or runtime calls.
 - Decomposition groups and alternatives are ordered lexicographically, including
   fixed melds. Riichi follows the first applicable pair/sequence branch; tanki
   classification detects a matching pair anywhere in that first decomposition.
+- Riichi uses the reference's hypothetical-discard visibility for live wait counts
+  and strong-kabe checks; tanki ranking keeps its earlier visibility snapshot.
 - A narrow regular-agari check corrects a riichi-rust shanten result that misses
   an overlapping triplet/sequence winning form. Scoring still uses riichi-rust.
 - Closed/open/added kan efficiency checks use current visibility, while open/added
@@ -216,8 +245,8 @@ the port preserves that order locally without retaining state between requests.
 Passing this corpus does **not** establish full move-for-move or playing-strength
 parity. In particular, further differential coverage and porting are needed for:
 
-- Further call and opening-strategy combinations across the wider upstream unit
-  suite, beyond the snapshot cases already checked here.
+- Further call and opening-strategy combinations beyond the adapted upstream
+  opportunities, including interactions with additional public threat patterns.
 - Broader kan and ambiguous-decomposition combinations beyond these synthetic cases,
   including upstream cases that assert rather than return a decision.
 - Wider shanten/strategy combinations beyond the checked-in synthetic corpora.
