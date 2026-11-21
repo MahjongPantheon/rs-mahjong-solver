@@ -248,28 +248,53 @@ pub fn suitable(context: &PolicyContext, t: usize) -> bool {
     _ => true,
   }
 }
-pub fn retain_yaku(table: &TableState, context: &PolicyContext, remaining: &[Tile]) -> bool {
-  let all: Vec<_> = remaining
-    .iter()
-    .copied()
-    .chain(
-      table
-        .me()
-        .melds
-        .iter()
-        .flat_map(|m| m.tiles.iter().copied()),
-    )
-    .collect();
-  match context.strategy {
-    Some(Strategy::Yakuhai) => {
-      let c = tiles::counts(&all);
-      (27..34).any(|t| c[t] >= 2 && table.valued(table.seat, t) > 0)
-    }
-    Some(Strategy::Tanyao | Strategy::Honitsu | Strategy::Chinitsu) => {
-      all.iter().all(|t| suitable(context, *t as usize / 4))
-    }
-    _ => true,
+/// Strategy filtering runs after danger filtering and before forced discards.
+pub fn discard_types(
+  table: &TableState,
+  context: &PolicyContext,
+  choices: &[&DiscardCandidate],
+  known: &[u8; 34],
+) -> [bool; 34] {
+  if context.strategy == Some(Strategy::Yakuhai) {
+    return yakuhai_discards(table, choices);
   }
+  let mut selected = choices.to_vec();
+  if context.strategy == Some(Strategy::Tanyao)
+    && choices
+      .iter()
+      .map(|c| c.shanten)
+      .min()
+      .is_some_and(|s| s <= 1)
+  {
+    let unsuitable: Vec<_> = choices
+      .iter()
+      .copied()
+      .filter(|c| !suitable(context, c.tile as usize / 4))
+      .collect();
+    if !unsuitable.is_empty() {
+      selected = unsuitable;
+    } else {
+      let preferred: Vec<_> = choices
+        .iter()
+        .copied()
+        .filter(|c| {
+          c.shanten == 0
+            && c
+              .waits
+              .iter()
+              .all(|&w| suitable(context, w as usize) || tiles::live(known, w as usize) == 0)
+        })
+        .collect();
+      if !preferred.is_empty() {
+        selected = preferred;
+      }
+    }
+  }
+  let mut allowed = [false; 34];
+  for c in selected {
+    allowed[c.tile as usize / 4] = true;
+  }
+  allowed
 }
 
 /// Preserve the only yakuhai pair/closed pon, then prefer tenpai that can still

@@ -208,6 +208,33 @@ test('call decisions preserve seat rotation and ignore the order of legal altern
   }
 });
 
+test('wide-hand corpus: staged efficiency, isolated tiles, dora and forced strategies', async () => {
+  const wide = JSON.parse(await readFile(new URL('./wide-reference.json', import.meta.url), 'utf8'));
+  const strategies = JSON.parse(await readFile(new URL('./discard-strategy-reference.json', import.meta.url), 'utf8'));
+  for (const fixture of [...wide.fixtures, ...strategies.fixtures]) {
+    const result = esm.decide(fixture.request);
+    const expected = fixture.expected;
+    assert.equal(result.action.type, 'discard', fixture.name);
+    assert.equal(Math.floor(result.action.tile / 4), expected.tileType, fixture.name);
+    assert.equal(result.action.riichi, expected.riichi, fixture.name);
+    assert.equal(result.candidates[0].shanten, expected.shanten, fixture.name);
+    assert.equal(result.candidates[0].ukeire, expected.ukeire, fixture.name);
+    assert.equal(result.context.strategy, expected.strategy, fixture.name);
+    assert.equal(result.context.suit, expected.suit, fixture.name);
+  }
+});
+
+test('strategy corpus: 131 upstream unit-test shapes across six game stages', async () => {
+  const corpus = JSON.parse(await readFile(new URL('./strategy-reference.json', import.meta.url), 'utf8'));
+  assert.equal(corpus.fixtures.length, 786);
+  for (const fixture of corpus.fixtures) {
+    const result = esm.decide(fixture.request);
+    assert.deepEqual(result.action, {type:'pass'}, fixture.name);
+    assert.equal(result.context.strategy, fixture.expected.strategy, `${fixture.name}: ${fixture.origin}`);
+    assert.equal(result.context.suit, fixture.expected.suit, `${fixture.name}: ${fixture.origin}`);
+  }
+});
+
 test('bundler package executes its own WASM artifact with the same decision', () => {
   const child = spawnSync(process.execPath, ['--experimental-wasm-modules', '--input-type=module', '-e', `
     import { decide } from './release/bundler/index.js';

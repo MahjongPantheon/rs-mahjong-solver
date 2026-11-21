@@ -1,0 +1,2158 @@
+{
+  "upstreamCommit": "112b08faab08ee862813de06cb5acc5db1c4feb0",
+  "fixtures": [
+    {
+      "name": "discard-tanyao-live-terminal-2",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 62,
+          "hand": [
+            4,
+            8,
+            12,
+            45,
+            49,
+            52,
+            76,
+            80,
+            88,
+            89,
+            90
+          ],
+          "drawnTile": 90,
+          "doraIndicators": [
+            33
+          ],
+          "doraIndicatorTiles": [
+            132
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0,
+              "discards": [
+                {
+                  "tile": 135,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 134,
+                  "tsumogiri": false
+                }
+              ],
+              "melds": [
+                {
+                  "kind": "chi",
+                  "tiles": [
+                    40,
+                    44,
+                    48
+                  ],
+                  "calledTile": 40,
+                  "from": 3
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1,
+              "discards": [
+                {
+                  "tile": 81,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 82,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 83,
+                  "tsumogiri": false
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2,
+              "discards": []
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3,
+              "discards": []
+            }
+          ],
+          "meldWasCalled": true
+        },
+        "context": {
+          "strategy": "tanyao",
+          "suit": null
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 45,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 49,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 52,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 76,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 88,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 89,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 90,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 19,
+        "riichi": false,
+        "shanten": 0,
+        "ukeire": 4,
+        "strategy": "tanyao",
+        "suit": null
+      }
+    },
+    {
+      "name": "discard-tanyao-live-terminal-8",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 38,
+          "hand": [
+            4,
+            8,
+            12,
+            45,
+            49,
+            52,
+            76,
+            80,
+            88,
+            89,
+            90
+          ],
+          "drawnTile": 90,
+          "doraIndicators": [
+            33
+          ],
+          "doraIndicatorTiles": [
+            132
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0,
+              "discards": [
+                {
+                  "tile": 135,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 134,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 133,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 131,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 130,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 129,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 128,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 127,
+                  "tsumogiri": false
+                }
+              ],
+              "melds": [
+                {
+                  "kind": "chi",
+                  "tiles": [
+                    40,
+                    44,
+                    48
+                  ],
+                  "calledTile": 40,
+                  "from": 3
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1,
+              "discards": [
+                {
+                  "tile": 81,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 82,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 83,
+                  "tsumogiri": false
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2,
+              "discards": []
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3,
+              "discards": []
+            }
+          ],
+          "meldWasCalled": true
+        },
+        "context": {
+          "strategy": "tanyao",
+          "suit": null
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 45,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 49,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 52,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 76,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 88,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 89,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 90,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 19,
+        "riichi": false,
+        "shanten": 0,
+        "ukeire": 4,
+        "strategy": "tanyao",
+        "suit": null
+      }
+    },
+    {
+      "name": "discard-tanyao-live-terminal-13",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 18,
+          "hand": [
+            4,
+            8,
+            12,
+            45,
+            49,
+            52,
+            76,
+            80,
+            88,
+            89,
+            90
+          ],
+          "drawnTile": 90,
+          "doraIndicators": [
+            33
+          ],
+          "doraIndicatorTiles": [
+            132
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0,
+              "discards": [
+                {
+                  "tile": 135,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 134,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 133,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 131,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 130,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 129,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 128,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 127,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 126,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 125,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 124,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 123,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 122,
+                  "tsumogiri": false
+                }
+              ],
+              "melds": [
+                {
+                  "kind": "chi",
+                  "tiles": [
+                    40,
+                    44,
+                    48
+                  ],
+                  "calledTile": 40,
+                  "from": 3
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1,
+              "discards": [
+                {
+                  "tile": 81,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 82,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 83,
+                  "tsumogiri": false
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2,
+              "discards": []
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3,
+              "discards": []
+            }
+          ],
+          "meldWasCalled": true
+        },
+        "context": {
+          "strategy": "tanyao",
+          "suit": null
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 45,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 49,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 52,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 76,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 88,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 89,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 90,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 19,
+        "riichi": false,
+        "shanten": 0,
+        "ukeire": 4,
+        "strategy": "tanyao",
+        "suit": null
+      }
+    },
+    {
+      "name": "discard-tanyao-dead-terminal-2",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 62,
+          "hand": [
+            4,
+            8,
+            12,
+            45,
+            49,
+            52,
+            76,
+            80,
+            88,
+            89,
+            90
+          ],
+          "drawnTile": 90,
+          "doraIndicators": [
+            33
+          ],
+          "doraIndicatorTiles": [
+            132
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0,
+              "discards": [
+                {
+                  "tile": 135,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 134,
+                  "tsumogiri": false
+                }
+              ],
+              "melds": [
+                {
+                  "kind": "chi",
+                  "tiles": [
+                    40,
+                    44,
+                    48
+                  ],
+                  "calledTile": 40,
+                  "from": 3
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1,
+              "discards": [
+                {
+                  "tile": 72,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 73,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 74,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 75,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 81,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 82,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 83,
+                  "tsumogiri": false
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2,
+              "discards": []
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3,
+              "discards": []
+            }
+          ],
+          "meldWasCalled": true
+        },
+        "context": {
+          "strategy": "tanyao",
+          "suit": null
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 45,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 49,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 52,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 76,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 88,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 89,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 90,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 22,
+        "riichi": false,
+        "shanten": 0,
+        "ukeire": 4,
+        "strategy": "tanyao",
+        "suit": null
+      }
+    },
+    {
+      "name": "discard-tanyao-dead-terminal-8",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 38,
+          "hand": [
+            4,
+            8,
+            12,
+            45,
+            49,
+            52,
+            76,
+            80,
+            88,
+            89,
+            90
+          ],
+          "drawnTile": 90,
+          "doraIndicators": [
+            33
+          ],
+          "doraIndicatorTiles": [
+            132
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0,
+              "discards": [
+                {
+                  "tile": 135,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 134,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 133,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 131,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 130,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 129,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 128,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 127,
+                  "tsumogiri": false
+                }
+              ],
+              "melds": [
+                {
+                  "kind": "chi",
+                  "tiles": [
+                    40,
+                    44,
+                    48
+                  ],
+                  "calledTile": 40,
+                  "from": 3
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1,
+              "discards": [
+                {
+                  "tile": 72,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 73,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 74,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 75,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 81,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 82,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 83,
+                  "tsumogiri": false
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2,
+              "discards": []
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3,
+              "discards": []
+            }
+          ],
+          "meldWasCalled": true
+        },
+        "context": {
+          "strategy": "tanyao",
+          "suit": null
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 45,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 49,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 52,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 76,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 88,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 89,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 90,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 22,
+        "riichi": false,
+        "shanten": 0,
+        "ukeire": 4,
+        "strategy": "tanyao",
+        "suit": null
+      }
+    },
+    {
+      "name": "discard-tanyao-dead-terminal-13",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 18,
+          "hand": [
+            4,
+            8,
+            12,
+            45,
+            49,
+            52,
+            76,
+            80,
+            88,
+            89,
+            90
+          ],
+          "drawnTile": 90,
+          "doraIndicators": [
+            33
+          ],
+          "doraIndicatorTiles": [
+            132
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0,
+              "discards": [
+                {
+                  "tile": 135,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 134,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 133,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 131,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 130,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 129,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 128,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 127,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 126,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 125,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 124,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 123,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 122,
+                  "tsumogiri": false
+                }
+              ],
+              "melds": [
+                {
+                  "kind": "chi",
+                  "tiles": [
+                    40,
+                    44,
+                    48
+                  ],
+                  "calledTile": 40,
+                  "from": 3
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1,
+              "discards": [
+                {
+                  "tile": 72,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 73,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 74,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 75,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 81,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 82,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 83,
+                  "tsumogiri": false
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2,
+              "discards": []
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3,
+              "discards": []
+            }
+          ],
+          "meldWasCalled": true
+        },
+        "context": {
+          "strategy": "tanyao",
+          "suit": null
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 45,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 49,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 52,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 76,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 88,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 89,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 90,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 22,
+        "riichi": false,
+        "shanten": 0,
+        "ukeire": 4,
+        "strategy": "tanyao",
+        "suit": null
+      }
+    },
+    {
+      "name": "discard-yakuhai-required-pair-2",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 62,
+          "hand": [
+            4,
+            12,
+            13,
+            52,
+            56,
+            60,
+            88,
+            92,
+            96,
+            132,
+            133
+          ],
+          "drawnTile": 4,
+          "doraIndicators": [
+            33
+          ],
+          "doraIndicatorTiles": [
+            134
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0,
+              "discards": [
+                {
+                  "tile": 135,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 131,
+                  "tsumogiri": false
+                }
+              ],
+              "melds": [
+                {
+                  "kind": "pon",
+                  "tiles": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "calledTile": 0,
+                  "from": 3
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1,
+              "discards": [
+                {
+                  "tile": 14,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 15,
+                  "tsumogiri": false
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2,
+              "discards": []
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3,
+              "discards": []
+            }
+          ],
+          "meldWasCalled": true
+        },
+        "context": {
+          "strategy": "yakuhai",
+          "suit": null
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 13,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 52,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 56,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 60,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 88,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 92,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 96,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 132,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 133,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 1,
+        "riichi": false,
+        "shanten": 0,
+        "ukeire": 0,
+        "strategy": "yakuhai",
+        "suit": null
+      }
+    },
+    {
+      "name": "discard-yakuhai-required-pair-8",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 38,
+          "hand": [
+            4,
+            12,
+            13,
+            52,
+            56,
+            60,
+            88,
+            92,
+            96,
+            132,
+            133
+          ],
+          "drawnTile": 4,
+          "doraIndicators": [
+            33
+          ],
+          "doraIndicatorTiles": [
+            134
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0,
+              "discards": [
+                {
+                  "tile": 135,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 131,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 130,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 129,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 128,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 127,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 126,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 125,
+                  "tsumogiri": false
+                }
+              ],
+              "melds": [
+                {
+                  "kind": "pon",
+                  "tiles": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "calledTile": 0,
+                  "from": 3
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1,
+              "discards": [
+                {
+                  "tile": 14,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 15,
+                  "tsumogiri": false
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2,
+              "discards": []
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3,
+              "discards": []
+            }
+          ],
+          "meldWasCalled": true
+        },
+        "context": {
+          "strategy": "yakuhai",
+          "suit": null
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 13,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 52,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 56,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 60,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 88,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 92,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 96,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 132,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 133,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 1,
+        "riichi": false,
+        "shanten": 0,
+        "ukeire": 0,
+        "strategy": "yakuhai",
+        "suit": null
+      }
+    },
+    {
+      "name": "discard-yakuhai-required-pair-13",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 18,
+          "hand": [
+            4,
+            12,
+            13,
+            52,
+            56,
+            60,
+            88,
+            92,
+            96,
+            132,
+            133
+          ],
+          "drawnTile": 4,
+          "doraIndicators": [
+            33
+          ],
+          "doraIndicatorTiles": [
+            134
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0,
+              "discards": [
+                {
+                  "tile": 135,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 131,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 130,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 129,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 128,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 127,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 126,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 125,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 124,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 123,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 122,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 121,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 120,
+                  "tsumogiri": false
+                }
+              ],
+              "melds": [
+                {
+                  "kind": "pon",
+                  "tiles": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "calledTile": 0,
+                  "from": 3
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1,
+              "discards": [
+                {
+                  "tile": 14,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 15,
+                  "tsumogiri": false
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2,
+              "discards": []
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3,
+              "discards": []
+            }
+          ],
+          "meldWasCalled": true
+        },
+        "context": {
+          "strategy": "yakuhai",
+          "suit": null
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 13,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 52,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 56,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 60,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 88,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 92,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 96,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 132,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 133,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 1,
+        "riichi": false,
+        "shanten": 0,
+        "ukeire": 0,
+        "strategy": "yakuhai",
+        "suit": null
+      }
+    },
+    {
+      "name": "discard-chinitsu-unsuitable-pair-2",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 62,
+          "hand": [
+            0,
+            1,
+            2,
+            4,
+            8,
+            12,
+            20,
+            25,
+            29,
+            72,
+            73
+          ],
+          "drawnTile": 73,
+          "doraIndicators": [
+            33
+          ],
+          "doraIndicatorTiles": [
+            132
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0,
+              "discards": [
+                {
+                  "tile": 135,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 134,
+                  "tsumogiri": false
+                }
+              ],
+              "melds": [
+                {
+                  "kind": "chi",
+                  "tiles": [
+                    24,
+                    28,
+                    32
+                  ],
+                  "calledTile": 24,
+                  "from": 3
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1,
+              "discards": []
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2,
+              "discards": []
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3,
+              "discards": []
+            }
+          ],
+          "meldWasCalled": true
+        },
+        "context": {
+          "strategy": "chinitsu",
+          "suit": 0
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 0,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 1,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 2,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 25,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 29,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 72,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 73,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 18,
+        "riichi": false,
+        "shanten": 0,
+        "ukeire": 2,
+        "strategy": "chinitsu",
+        "suit": 0
+      }
+    },
+    {
+      "name": "discard-chinitsu-unsuitable-pair-8",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 38,
+          "hand": [
+            0,
+            1,
+            2,
+            4,
+            8,
+            12,
+            20,
+            25,
+            29,
+            72,
+            73
+          ],
+          "drawnTile": 73,
+          "doraIndicators": [
+            33
+          ],
+          "doraIndicatorTiles": [
+            132
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0,
+              "discards": [
+                {
+                  "tile": 135,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 134,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 133,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 131,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 130,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 129,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 128,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 127,
+                  "tsumogiri": false
+                }
+              ],
+              "melds": [
+                {
+                  "kind": "chi",
+                  "tiles": [
+                    24,
+                    28,
+                    32
+                  ],
+                  "calledTile": 24,
+                  "from": 3
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1,
+              "discards": []
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2,
+              "discards": []
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3,
+              "discards": []
+            }
+          ],
+          "meldWasCalled": true
+        },
+        "context": {
+          "strategy": "chinitsu",
+          "suit": 0
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 0,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 1,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 2,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 25,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 29,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 72,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 73,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 18,
+        "riichi": false,
+        "shanten": 0,
+        "ukeire": 2,
+        "strategy": "chinitsu",
+        "suit": 0
+      }
+    },
+    {
+      "name": "discard-chinitsu-unsuitable-pair-13",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 18,
+          "hand": [
+            0,
+            1,
+            2,
+            4,
+            8,
+            12,
+            20,
+            25,
+            29,
+            72,
+            73
+          ],
+          "drawnTile": 73,
+          "doraIndicators": [
+            33
+          ],
+          "doraIndicatorTiles": [
+            132
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0,
+              "discards": [
+                {
+                  "tile": 135,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 134,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 133,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 131,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 130,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 129,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 128,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 127,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 126,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 125,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 124,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 123,
+                  "tsumogiri": false
+                },
+                {
+                  "tile": 122,
+                  "tsumogiri": false
+                }
+              ],
+              "melds": [
+                {
+                  "kind": "chi",
+                  "tiles": [
+                    24,
+                    28,
+                    32
+                  ],
+                  "calledTile": 24,
+                  "from": 3
+                }
+              ]
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1,
+              "discards": []
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2,
+              "discards": []
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3,
+              "discards": []
+            }
+          ],
+          "meldWasCalled": true
+        },
+        "context": {
+          "strategy": "chinitsu",
+          "suit": 0
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 0,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 1,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 2,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 25,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 29,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 72,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 73,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 18,
+        "riichi": false,
+        "shanten": 0,
+        "ukeire": 2,
+        "strategy": "chinitsu",
+        "suit": 0
+      }
+    }
+  ]
+}

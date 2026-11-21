@@ -390,3 +390,64 @@ fn chi_pon_reference_decisions_and_post_call_plans() {
   }
   assert_eq!(post_calls, 174);
 }
+
+#[test]
+fn wider_shanten_discards_and_retained_opening_plans_match_reference() {
+  let wide: serde_json::Value = serde_json::from_str(include_str!("wide-reference.json")).unwrap();
+  let strategies: serde_json::Value =
+    serde_json::from_str(include_str!("discard-strategy-reference.json")).unwrap();
+  for fixture in wide["fixtures"]
+    .as_array()
+    .unwrap()
+    .iter()
+    .chain(strategies["fixtures"].as_array().unwrap())
+  {
+    let request: Request = serde_json::from_value(fixture["request"].clone()).unwrap();
+    let result = decide(&request).unwrap();
+    let expected = &fixture["expected"];
+    assert!(
+      request.legal_actions.contains(&result.action),
+      "{}",
+      fixture["name"]
+    );
+    assert_eq!(
+      result.action,
+      Action::Discard {
+        tile: result.candidates[0].tile,
+        riichi: false
+      },
+      "{}",
+      fixture["name"]
+    );
+    assert_eq!(
+      result.candidates[0].tile / 4,
+      expected["tileType"].as_u64().unwrap() as u8,
+      "{}",
+      fixture["name"]
+    );
+    assert_eq!(
+      result.candidates[0].shanten,
+      expected["shanten"].as_i64().unwrap() as i8,
+      "{}",
+      fixture["name"]
+    );
+    assert_eq!(
+      result.candidates[0].ukeire,
+      expected["ukeire"].as_u64().unwrap() as u16,
+      "{}",
+      fixture["name"]
+    );
+    assert_eq!(
+      serde_json::to_value(result.context.strategy).unwrap(),
+      expected["strategy"],
+      "{}",
+      fixture["name"]
+    );
+    assert_eq!(
+      serde_json::to_value(result.context.suit).unwrap(),
+      expected["suit"],
+      "{}",
+      fixture["name"]
+    );
+  }
+}

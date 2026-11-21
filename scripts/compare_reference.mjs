@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { decide } = require('../release/node');
 let failed = false;
-const paths = process.argv.length > 2 ? process.argv.slice(2) : ['tests/reference.json', 'tests/defence-reference.json', 'tests/shanten-reference.json', 'tests/tenpai-reference.json', 'tests/kan-reference.json', 'tests/call-reference.json'];
+const paths = process.argv.length > 2 ? process.argv.slice(2) : ['tests/reference.json', 'tests/defence-reference.json', 'tests/shanten-reference.json', 'tests/tenpai-reference.json', 'tests/kan-reference.json', 'tests/call-reference.json', 'tests/wide-reference.json', 'tests/strategy-reference.json', 'tests/discard-strategy-reference.json'];
 for (const path of paths) {
   const corpus = JSON.parse(await readFile(path, 'utf8'));
   const differences = [];
@@ -14,7 +14,10 @@ for (const path of paths) {
   for (const fixture of corpus.fixtures) {
     const result = decide(fixture.request);
     const expected = fixture.expected;
-    if ('action' in expected && !('kan' in expected)) {
+    if (!('tileType' in expected) && !('action' in expected) && !('kan' in expected)) {
+      const actual = {strategy:result.context.strategy, suit:result.context.suit};
+      if (!isDeepStrictEqual(actual, expected)) differences.push({name:fixture.name, expected, actual});
+    } else if ('action' in expected && !('kan' in expected)) {
       const actual = {action:result.action, strategy:result.context.strategy, suit:result.context.suit,
         plannedDiscard:result.context.plannedDiscard, shanten:result.candidates[0]?.shanten ?? null,
         ukeire:result.candidates[0]?.ukeire ?? null};
@@ -31,6 +34,7 @@ for (const path of paths) {
     } else {
       const actual = {tileType: Math.floor(result.action.tile / 4), riichi: result.action.riichi,
         shanten: result.candidates[0]?.shanten, ukeire: result.candidates[0]?.ukeire};
+      if ('strategy' in expected) Object.assign(actual, {strategy:result.context.strategy, suit:result.context.suit});
       if (Object.keys(actual).some((key) => actual[key] !== expected[key])) {
         differences.push({name: fixture.name, expected: Object.fromEntries(Object.keys(actual).map((key) => [key, expected[key]])), actual});
       }

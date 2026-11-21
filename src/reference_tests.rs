@@ -329,3 +329,52 @@ fn tenpai_decompositions_and_wait_values_match_reference() {
   }
   assert!(checks > 250);
 }
+
+#[test]
+fn two_or_more_shanten_ranking_boundaries_match_upstream_without_calculator_coupling() {
+  let corpus: serde_json::Value =
+    serde_json::from_str(include_str!("../tests/ranking-reference.json")).unwrap();
+  for fixture in corpus["fixtures"].as_array().unwrap() {
+    let table: TableState = serde_json::from_value(fixture["table"].clone()).unwrap();
+    let mut candidates: Vec<DiscardCandidate> =
+      serde_json::from_value(fixture["candidates"].clone()).unwrap();
+    crate::policy::rank_far(&table, &mut candidates, &[], &tiles::known(&table));
+    assert_eq!(
+      candidates[0].tile as u64,
+      fixture["expectedTile"].as_u64().unwrap(),
+      "{}",
+      fixture["name"]
+    );
+  }
+}
+
+#[test]
+fn strategy_activation_on_upstream_unit_shapes_matches_default_policy() {
+  let corpus: serde_json::Value =
+    serde_json::from_str(include_str!("../tests/strategy-reference.json")).unwrap();
+  for fixture in corpus["fixtures"].as_array().unwrap() {
+    let request: Request = serde_json::from_value(fixture["request"].clone()).unwrap();
+    let saved = request.context.hand_state.as_ref().unwrap();
+    let selected = crate::strategy::choose(
+      &request.table,
+      &request.context,
+      saved.shanten,
+      saved.ukeire,
+      request.offered_tile,
+    );
+    assert_eq!(
+      serde_json::to_value(selected.strategy).unwrap(),
+      fixture["expected"]["strategy"],
+      "{} {}",
+      fixture["name"],
+      fixture["origin"]
+    );
+    assert_eq!(
+      serde_json::to_value(selected.suit).unwrap(),
+      fixture["expected"]["suit"],
+      "{} {}",
+      fixture["name"],
+      fixture["origin"]
+    );
+  }
+}

@@ -15,7 +15,10 @@ Runtime calculations reuse the pinned MahjongPantheon/riichi-rust dependency.
 | Tenpai, tanki and decomposition choices | 196 | 196 |
 | Closed, open, added and riichi kans | 245 | 245 |
 | Chi/pon calls, opening strategies and post-call plans | 272 | 272 |
-| Total | 1,201 | 1,201 |
+| Two-or-more-shanten offense, defense and retained plans | 256 | 256 |
+| Strategy activation on upstream unit-test shapes | 786 | 786 |
+| Own-turn tanyao, yakuhai and chinitsu discards | 12 | 12 |
+| Total | 2,255 | 2,255 |
 
 The 256 defense cases in `tests/defence-reference.json` also verify **3,119 exact
 per-opponent tile-danger estimates**, **6,238 assumed hand-cost estimates** (with
@@ -64,6 +67,26 @@ all 272 decisions match. Tests additionally execute **174 post-call snapshots** 
 the returned context and verify the exact legal discard and consumption of its plan.
 WASM tests also verify seat rotation and independence from legal-alternative order.
 
+The wider-shanten corpus (`tests/wide-reference.json`, seed 20261127) checks
+**256 discards** across 64 closed and retained-plan shapes at four game stages.
+It covers two through five shanten, duplicate tiles, dora, one/two riichi threats
+and South 4 placement. All 2,728 first-level candidate metrics and valuations
+already agreed when the initial comparison matched 255/256 decisions. The remaining
+case exposed the missing preference for an isolated tile at four-or-more shanten;
+all 256 decisions now match. `tests/ranking-reference.json` adds **96 controlled-metric
+component cases** generated through the upstream selection helpers. They exercise
+20%/25% filter boundaries, fractional second-level uke-ire, dora retention, isolation
+and tie order without coupling policy checks to either calculation library.
+
+The strategy corpus (`tests/strategy-reference.json`, seed 20261128) extracts
+**131 distinct shapes from upstream strategy unit tests** and checks activation
+at six game stages, for **786 strategy/suit comparisons**. Saved pre-draw metrics
+isolate policy activation from differences in calculation libraries. These cases
+already matched before this pass; their requests offer only pass and do not claim
+to check full discard or call decisions. `tests/discard-strategy-reference.json`
+adds **12 own-turn decisions** covering live versus exhausted no-yaku tanyao waits,
+retaining the only yakuhai pair, and discarding an unsuitable chinitsu pair.
+
 The first defense comparison matched 122/128 decisions and 1,696/2,026 danger
 estimates. The defense port now matches all of those cases, plus the open-hand cases.
 
@@ -83,6 +106,10 @@ python scripts/generate_shanten_reference.py ../tenhou-python-bot tests/shanten-
 python scripts/generate_tenpai_reference.py ../tenhou-python-bot tests/tenpai-reference.json
 python scripts/generate_kan_reference.py ../tenhou-python-bot tests/kan-reference.json
 python scripts/generate_call_reference.py ../tenhou-python-bot tests/call-reference.json
+python scripts/generate_wide_reference.py ../tenhou-python-bot tests/wide-reference.json
+python scripts/generate_strategy_reference.py ../tenhou-python-bot tests/strategy-reference.json
+python scripts/generate_discard_strategy_reference.py ../tenhou-python-bot tests/discard-strategy-reference.json
+python scripts/generate_ranking_reference.py ../tenhou-python-bot tests/ranking-reference.json tests/wide-reference.json
 ./build.sh
 node scripts/compare_reference.mjs
 ```
@@ -119,6 +146,21 @@ are not required by builds, tests using checked-in fixtures, or runtime calls.
   pair/pon, and follows the reference's early/middle/late safe-tile timing.
 - Opening-plan activation reconstructs the pre-draw hand's shanten before evaluating
   the new draw, matching the reference's saved-shanten ordering in these cases.
+
+## Wider-shanten selection and strategy filtering
+
+- Apply danger and strategy filters before the first efficiency filter. Calculate
+  one-shanten forecasts before danger annotation only when threats require them;
+  calculate other forecasts on the remaining eligible candidates.
+- For two/three shanten, filter first-level uke-ire, then second-level uke-ire,
+  and repeat the percentage filter within non-dora candidates. Prefer isolation
+  on equal forecasts; use the simpler efficiency/value key when danger intervenes.
+- For four-or-more shanten, filter uke-ire, protect dora, then prefer isolated tiles.
+  High-shanten selection does not introduce an extra furiten tie break.
+- Force safe unsuitable strategy discards before checking whether the remaining
+  choices increase shanten. Open tanyao prefers waits that all retain its yaku,
+  allowing unsuitable waits only when those tiles are exhausted; if no such route
+  exists, preserve the reference's fallback.
 
 ## Tenpai and kan behavior ported
 
@@ -179,8 +221,6 @@ parity. In particular, further differential coverage and porting are needed for:
 - Broader kan and ambiguous-decomposition combinations beyond these synthetic cases,
   including upstream cases that assert rather than return a decision.
 - Wider shanten/strategy combinations beyond the checked-in synthetic corpora.
-- Scoring differences between riichi-rust and MahjongRepository/mahjong that can
-  affect close riichi/placement decisions.
 
 Caller-owned context retains the reference's selected opening strategy, intended
 post-call discard and previous hand assessment (`handState`: shanten, waits and uke-ire).
@@ -191,5 +231,6 @@ Optional physical `doraIndicatorTiles` distinguish a visible red indicator from
 another copy; type-only indicators cannot convey that distinction.
 
 The engine supplies legal alternatives. Full-history ingestion, replay support,
-Tenhou networking and logging/statistics services are outside the requested scope;
-they are not remaining library features.
+Tenhou networking, logging/statistics services, and differences between the
+riichi-rust and MahjongRepository/mahjong calculation libraries are outside the
+requested scope. They are not remaining policy-port work.
