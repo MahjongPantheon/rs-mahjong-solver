@@ -220,8 +220,13 @@ pub struct DiscardCandidate {
   pub shanten: i8,
   pub waits: Vec<u8>,
   pub ukeire: u16,
-  pub second_ukeire: u32,
-  pub second_cost: u64,
+  /// May include half-wait penalties for atodzuke branches.
+  pub second_ukeire: f64,
+  pub second_cost: f64,
+  #[serde(default)]
+  pub average_second_level_waits: f64,
+  #[serde(default)]
+  pub average_second_level_cost: u32,
   pub value: u32,
   pub danger: [u16; 4],
   pub danger_border: [u16; 4],

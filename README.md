@@ -47,6 +47,10 @@ and send the returned reaction through the normal engine request window. Do not 
 the engine's win/kan/call legality checks with the bot's policy. `candidates` contains
 shanten, live uke-ire, second-level evaluation, value, danger and danger borders for
 diagnostics; the first candidate is the selected discard when the action is a discard.
+`averageSecondLevelWaits` and `averageSecondLevelCost` expose the one-shanten
+forecasts used by defense. `secondUkeire` and `secondCost` may be fractional because
+open-hand atodzuke branches receive half weight (both fields are `f64` in Rust).
+Forecast fields are zero for candidates outside the policy's evaluated efficiency bounds.
 
 See [js/index.d.ts](js/index.d.ts) for the complete public schema and
 [examples/request.json](examples/request.json) for a standalone request.
@@ -102,9 +106,10 @@ matagi/aidayonken patterns, push/fold borders, and final-round placement rules.
 
 Exact move-for-move parity across the full upstream test suite is **not established**.
 See [docs/parity.md](docs/parity.md) for the tested corpus and remaining differences.
-The current oracle checks 296 exact decisions, 3,119 danger estimates and 6,238
-threat-cost estimates. Next gaps include one-shanten hypothetical values, fine tanki
-tie breaks and broader call/kan coverage. This is not a playing-strength benchmark.
+The current oracle checks 488 exact decisions, 3,119 danger estimates, 6,238
+threat-cost estimates and 828 detailed one-shanten candidate forecasts. Next gaps
+include fine tanki tie breaks, opening-plan history and broader call/kan coverage.
+This is not a playing-strength benchmark.
 
 The reference's default abort on offered kyuushu kyuuhai is retained; kokushi is not an
 offensive target. Riichi-rust's combined shanten includes kokushi/seven pairs; the port

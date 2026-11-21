@@ -519,7 +519,7 @@ pub fn annotate(
       if min == 0 {
         2000
       } else if option.ukeire > 0 {
-        (option.second_cost / u64::from(option.ukeire)).min(i32::MAX as u64) as i32
+        option.average_second_level_cost.min(i32::MAX as u32) as i32
       } else {
         0
       }
@@ -552,7 +552,7 @@ pub fn annotate(
       }
       let ratio = our_cost as f64 / enemy.max(1) as f64 * 100.0;
       let avg = if option.ukeire > 0 {
-        option.second_ukeire as f64 / f64::from(option.ukeire)
+        option.average_second_level_waits
       } else {
         0.0
       };

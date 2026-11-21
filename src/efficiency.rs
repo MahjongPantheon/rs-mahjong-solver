@@ -1,4 +1,4 @@
-use crate::{model::*, tiles};
+use crate::{model::*, scoring, strategy, tiles};
 use std::collections::HashMap;
 
 #[derive(Default)]
@@ -70,6 +70,16 @@ impl Evaluator {
     hand: &[Tile],
     known: &[u8; 34],
   ) -> Vec<DiscardCandidate> {
+    self.options(table, hand, known, false)
+  }
+
+  fn options(
+    &mut self,
+    table: &TableState,
+    hand: &[Tile],
+    known: &[u8; 34],
+    preserve_order: bool,
+  ) -> Vec<DiscardCandidate> {
     let (_, pairs) = self.structure(table, hand);
     let own = tiles::counts(
       &hand
@@ -87,15 +97,22 @@ impl Evaluator {
     let mut result = Vec::new();
     let mut seen = [false; 34];
     let mut ordered = hand.to_vec();
-    ordered.sort_unstable();
-    // Prefer a non-red physical copy, as the original bot's reverse traversal does.
-    ordered.sort_by_key(|t| (t / 4, !table.rules.red_fives.contains(t), *t));
+    if !preserve_order {
+      // Real draws are sorted; virtual draws in the reference are appended.
+      ordered.sort_by_key(|t| (t / 4, !table.rules.red_fives.contains(t), *t));
+    }
+    let mut previous = None;
     for &tile in ordered.iter().rev() {
       let t = (tile / 4) as usize;
-      if seen[t] {
+      if if preserve_order {
+        previous == Some(t)
+      } else {
+        seen[t]
+      } {
         continue;
       }
       seen[t] = true;
+      previous = Some(t);
       let remaining: Vec<_> = hand.iter().copied().filter(|x| *x != tile).collect();
       let (shanten, waits) = self.waits(&remaining, &own, pairs);
       let ukeire = waits.iter().map(|&w| tiles::live(known, w as usize)).sum();
@@ -110,8 +127,10 @@ impl Evaluator {
         shanten,
         waits,
         ukeire,
-        second_ukeire: 0,
-        second_cost: 0,
+        second_ukeire: 0.0,
+        second_cost: 0.0,
+        average_second_level_waits: 0.0,
+        average_second_level_cost: 0,
         value: tiles::valuation(table, tile, false),
         danger: [0; 4],
         danger_border: [0; 4],
@@ -127,56 +146,110 @@ impl Evaluator {
     table: &TableState,
     option: &mut DiscardCandidate,
     known: &[u8; 34],
+    context: &PolicyContext,
   ) {
-    let mut hand: Vec<_> = table
-      .hand
-      .iter()
-      .copied()
-      .filter(|t| *t != option.tile)
-      .collect();
+    option.second_ukeire = 0.0;
+    option.second_cost = 0.0;
+    option.average_second_level_waits = 0.0;
+    option.average_second_level_cost = 0;
+    let mut future = table.clone();
+    future.hand.retain(|&t| t != option.tile);
+    future.players[table.seat as usize].discards.push(Discard {
+      tile: option.tile,
+      tsumogiri: false,
+      riichi: false,
+      turn: None,
+    });
+    let mut average_costs = Vec::new();
     for &wait in &option.waits {
+      if table.open() && !strategy::suitable(context, wait as usize) {
+        continue;
+      }
       let live = tiles::live(known, wait as usize);
       if live == 0 {
         continue;
       }
-      let Some(tile) = (wait * 4..wait * 4 + 4).find(|t| {
-        !table.all_own_tiles().contains(t)
-          && !table.players.iter().any(|p| {
-            p.discards.iter().any(|d| d.tile == *t) || p.melds.iter().any(|m| m.tiles.contains(t))
-          })
-      }) else {
+      // Upstream chooses a virtual copy absent from our hand/melds, even when
+      // that physical ID is already public. Keep visibility counts separately.
+      let own = future.all_own_tiles();
+      let Some(tile) = (wait * 4..wait * 4 + 4).find(|t| !own.contains(t)) else {
         continue;
       };
-      hand.push(tile);
+      future.hand.push(tile);
       let mut next_known = *known;
       next_known[wait as usize] += 1;
-      let mut next = self.candidates(table, &hand, &next_known);
+      let mut next = self.options(&future, &future.hand, &next_known, true);
       next.retain(|x| x.shanten == option.shanten - 1);
-      for choice in &mut next {
-        if choice.shanten == 0 {
-          let after: Vec<_> = hand.iter().copied().filter(|t| *t != choice.tile).collect();
-          choice.expected_value = crate::scoring::expected_value(
-            table,
+      let mut best = 0;
+      let mut best_ukeire = 0.0;
+      let mut atodzuke = false;
+      if table.open() {
+        for (index, choice) in next.iter().enumerate() {
+          let unsuitable = choice
+            .waits
+            .iter()
+            .any(|&w| !strategy::suitable(context, w as usize));
+          let ukeire = choice
+            .waits
+            .iter()
+            .filter(|&&w| strategy::suitable(context, w as usize))
+            .map(|&w| f64::from(tiles::live(&next_known, w as usize)))
+            .sum::<f64>()
+            / if unsuitable { 2.0 } else { 1.0 };
+          if ukeire > best_ukeire || ukeire >= best_ukeire && !unsuitable {
+            best = index;
+            best_ukeire = ukeire;
+            atodzuke = unsuitable;
+          }
+        }
+      } else if let Some((index, choice)) = next
+        .iter()
+        .enumerate()
+        .min_by_key(|(_, c)| std::cmp::Reverse(c.ukeire))
+      {
+        // The reference's cost tie-break runs before the next discard, so its
+        // calculator sees 15 tiles and returns no value. Ties keep draw order.
+        best = index;
+        best_ukeire = f64::from(choice.ukeire);
+      }
+      if let Some(choice) = next.get(best) {
+        option.second_ukeire += best_ukeire * f64::from(live);
+        if option.shanten == 1 {
+          let after: Vec<_> = future
+            .hand
+            .iter()
+            .copied()
+            .filter(|&t| t != choice.tile)
+            .collect();
+          let cost = scoring::expected_value(
+            &future,
             &after,
             &choice.waits,
             &next_known,
-            !table.open(),
+            option.with_riichi,
             choice.furiten,
-          );
+          ) as f64;
+          if best_ukeire != 0.0 {
+            average_costs.push(cost / best_ukeire);
+          }
+          option.second_cost += cost / if atodzuke { 2.0 } else { 1.0 };
+          // Restoring the reference's emulated second discard appends it to
+          // the hand. Preserve that order for ties on subsequent virtual draws.
+          future.hand.retain(|&t| t != choice.tile);
+          future.hand.push(choice.tile);
         }
       }
-      next.sort_by_key(|x| {
-        (
-          std::cmp::Reverse(x.ukeire),
-          std::cmp::Reverse(x.expected_value),
-          x.value,
-        )
-      });
-      if let Some(best) = next.first() {
-        option.second_ukeire += u32::from(best.ukeire) * u32::from(live);
-        option.second_cost += best.expected_value;
+      future.hand.retain(|&t| t != tile);
+    }
+    if option.shanten == 1 {
+      if option.ukeire > 0 {
+        option.average_second_level_waits =
+          (option.second_ukeire / f64::from(option.ukeire) * 100.0).round_ties_even() / 100.0;
       }
-      hand.pop();
+      if !average_costs.is_empty() {
+        option.average_second_level_cost =
+          (average_costs.iter().sum::<f64>() / average_costs.len() as f64) as u32;
+      }
     }
   }
 }

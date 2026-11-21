@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url);
 const cjs = require('../release/node');
 const corpus = JSON.parse(await readFile(new URL('./reference.json', import.meta.url), 'utf8'));
 const defenceCorpus = JSON.parse(await readFile(new URL('./defence-reference.json', import.meta.url), 'utf8'));
+const shantenCorpus = JSON.parse(await readFile(new URL('./shanten-reference.json', import.meta.url), 'utf8'));
 const request = () => structuredClone(corpus.fixtures[0].request);
 
 test('CommonJS, ESM, and JSON APIs execute the real WASM binary identically', () => {
@@ -75,6 +76,32 @@ test('seat rotation preserves decisions against riichi and open-hand threats', (
       assert.deepEqual(esm.decide(rotated).action, expected, `fixture ${index}, rotation ${rotation}`);
     }
   }
+});
+
+test('one-shanten corpus: 192 decisions and selected candidate forecasts match Python', () => {
+  let forecasts = 0;
+  let fractional = 0;
+  for (const fixture of shantenCorpus.fixtures) {
+    const result = esm.decide(fixture.request);
+    assert.equal(result.action.type, 'discard', fixture.name);
+    assert.equal(Math.floor(result.action.tile/4), fixture.expected.tileType, fixture.name);
+    assert.equal(result.action.riichi, fixture.expected.riichi, fixture.name);
+    assert.equal(result.candidates[0].shanten, fixture.expected.shanten, fixture.name);
+    assert.equal(result.candidates[0].ukeire, fixture.expected.ukeire, fixture.name);
+    for (const candidate of result.candidates) {
+      // Diagnostic forecasts are evaluated within the policy's efficiency bounds.
+      if (candidate.shanten !== 1 || candidate.secondUkeire === 0) continue;
+      const expected = fixture.expected.secondLevel.find((c) => Math.floor(c.tile/4) === Math.floor(candidate.tile/4));
+      assert.ok(expected, fixture.name);
+      for (const field of ['secondUkeire', 'secondCost', 'averageSecondLevelWaits', 'averageSecondLevelCost']) {
+        assert.equal(candidate[field], expected[field], `${fixture.name}: tile ${candidate.tile}, ${field}`);
+      }
+      forecasts++;
+      if (!Number.isInteger(candidate.secondUkeire) || !Number.isInteger(candidate.secondCost)) fractional++;
+    }
+  }
+  assert.ok(forecasts > 400);
+  assert.ok(fractional > 0, 'atodzuke half-wait and half-value penalties survive the WASM boundary');
 });
 
 test('bundler package executes its own WASM artifact with the same decision', () => {

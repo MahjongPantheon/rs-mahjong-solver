@@ -19,7 +19,7 @@ export type Strategy = 'tanyao' | 'yakuhai' | 'honitsu' | 'chinitsu' | 'formal_t
 /** Reset context at every new deal. The library retains no state. */
 export interface PolicyContext { strategy?: Strategy | null; suit?: number | null; plannedDiscard?: Tile | null }
 export interface Request { table: TableState; legalActions: Action[]; context?: PolicyContext; offeredTile?: Tile; offeredBy?: number }
-export interface DiscardCandidate { tile: Tile; shanten: number; waits: number[]; ukeire: number; secondUkeire: number; secondCost: number; value: number; danger: [number,number,number,number]; dangerBorder: [number,number,number,number]; withRiichi: boolean; expectedValue: number; furiten: boolean }
+export interface DiscardCandidate { tile: Tile; shanten: number; waits: number[]; ukeire: number; secondUkeire: number; secondCost: number; averageSecondLevelWaits: number; averageSecondLevelCost: number; value: number; danger: [number,number,number,number]; dangerBorder: [number,number,number,number]; withRiichi: boolean; expectedValue: number; furiten: boolean }
 export interface Decision { action: Action; context: PolicyContext; reason: string; candidates: DiscardCandidate[] }
 /** Synchronous, deterministic, does not mutate input. Throws Error for invalid input. */
 export function decide(request: Request): Decision;

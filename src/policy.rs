@@ -117,7 +117,13 @@ pub fn decide(request: &Request) -> Result<Decision, BotError> {
       .min_by_key(|x| (x.shanten, std::cmp::Reverse(x.ukeire)))
       .map(|x| (x.shanten, x.ukeire))
       .unwrap_or((8, 0));
-    let mut context = strategy::choose(table, &request.context, min, ukeire, None);
+    // Upstream activates an opening plan before replacing its saved shanten
+    // with this draw's discard evaluation. Reconstruct that pre-draw hand.
+    let strategy_shanten = table.drawn_tile.map_or(min, |drawn| {
+      let previous: Vec<_> = table.hand.iter().copied().filter(|&t| t != drawn).collect();
+      evaluator.structure(table, &previous).0
+    });
+    let mut context = strategy::choose(table, &request.context, strategy_shanten, ukeire, None);
     let mut choices = rank(
       table,
       raw,
@@ -348,7 +354,7 @@ fn rank(
       && (choice.shanten == 1 && !threats.is_empty()
         || choice.shanten == min && choice.ukeire + width >= best_ukeire)
     {
-      evaluator.second_level(table, choice, known);
+      evaluator.second_level(table, choice, known, context);
     }
   }
   defence::annotate(table, &mut choices, threats, known);
@@ -393,13 +399,16 @@ fn rank(
     });
     return choices;
   }
+  if min == 1 && !forced {
+    rank_one_shanten(table, &mut choices, context, threats, known);
+    return choices;
+  }
   let best_second = choices
     .iter()
     .filter(|x| x.shanten == min && x.ukeire + width >= best_ukeire)
     .map(|x| x.second_ukeire)
-    .max()
-    .unwrap_or(0);
-  let second_border = (best_second as f64 * 0.25).round_ties_even() as u32;
+    .fold(0.0, f64::max);
+  let second_border = (best_second * 0.25).round_ties_even();
   let min_dora = choices
     .iter()
     .filter(|x| {
@@ -438,9 +447,9 @@ fn rank(
     let offense = if min == 0 {
       -(x.expected_value as i64)
     } else if min == 1 {
-      -(x.second_cost as i64)
+      -((x.second_cost * 2.0) as i64)
     } else {
-      -(x.second_ukeire as i64)
+      -((x.second_ukeire * 2.0) as i64)
     };
     if forced {
       return (
@@ -471,7 +480,7 @@ fn rank(
         },
         offense,
       ),
-      std::cmp::Reverse(x.second_ukeire),
+      std::cmp::Reverse((x.second_ukeire * 2.0) as u32),
       std::cmp::Reverse(x.ukeire),
       x.furiten,
       defence::weighted_danger(table, x, threats, known),
@@ -487,6 +496,121 @@ fn rank(
     )
   });
   choices
+}
+
+fn rank_one_shanten(
+  table: &TableState,
+  choices: &mut [DiscardCandidate],
+  context: &PolicyContext,
+  threats: &[usize],
+  known: &[u8; 34],
+) {
+  let mut eligible: Vec<_> = (0..choices.len())
+    .filter(|&i| choices[i].shanten == 1 && defence::acceptable(&choices[i], threats))
+    .collect();
+  if table.open() && context.strategy == Some(Strategy::Yakuhai) {
+    let closed = tiles::counts(&table.hand);
+    let pairs: Vec<_> = (27..34)
+      .filter(|&t| closed[t] == 2 && table.valued(table.seat, t) > 0)
+      .collect();
+    let pons: Vec<_> = (27..34)
+      .filter(|&t| closed[t] == 3 && table.valued(table.seat, t) > 0)
+      .collect();
+    let opened = table
+      .me()
+      .melds
+      .iter()
+      .filter(|m| m.kind == MeldKind::Pon && table.valued(table.seat, m.tiles[0] as usize / 4) > 0)
+      .count();
+    let protected = if pons.is_empty() && opened == 0 && pairs.len() == 1 {
+      Some(pairs[0])
+    } else if pons.len() == 1 && opened == 0 {
+      Some(pons[0])
+    } else {
+      None
+    };
+    let preferred: Vec<_> = eligible
+      .iter()
+      .copied()
+      .filter(|&i| protected != Some(choices[i].tile as usize / 4))
+      .collect();
+    if !preferred.is_empty() {
+      eligible = preferred;
+    }
+  }
+  let best_ukeire = eligible
+    .iter()
+    .map(|&i| choices[i].ukeire)
+    .max()
+    .unwrap_or(0);
+  let width = (f64::from(best_ukeire) * 0.2).round_ties_even().max(4.0) as u16;
+  let danger_present = eligible
+    .iter()
+    .any(|&i| threats.iter().any(|&s| choices[i].danger[s] > 0));
+  eligible.retain(|&i| choices[i].ukeire + width >= best_ukeire);
+  let best_second = eligible
+    .iter()
+    .map(|&i| choices[i].second_ukeire)
+    .fold(0.0, f64::max);
+  let second_width = (best_second * 0.25).round_ties_even();
+  eligible.retain(|&i| choices[i].second_ukeire + second_width >= best_second);
+  eligible.sort_by_key(|&i| {
+    let c = &choices[i];
+    let danger_tie = if table.step() < 5 || best_ukeire <= 12 {
+      c.value as i32
+    } else {
+      simplified_danger(table, c.tile, known) * if table.step() < 13 { -1 } else { 1 }
+    };
+    (
+      if danger_present {
+        defence::weighted_danger(table, c, threats, known)
+      } else {
+        0
+      },
+      -((c.second_cost * 2.0) as i64),
+      std::cmp::Reverse((c.second_ukeire * 2.0) as u32),
+      std::cmp::Reverse(c.ukeire),
+      if danger_present {
+        c.value as i32
+      } else {
+        danger_tie
+      },
+      c.value,
+    )
+  });
+  let mut order = [usize::MAX; 34];
+  for (rank, &i) in eligible.iter().enumerate() {
+    order[choices[i].tile as usize / 4] = rank;
+  }
+  choices.sort_by_key(|c| order[c.tile as usize / 4]);
+}
+
+fn simplified_danger(table: &TableState, tile: Tile, known: &[u8; 34]) -> i32 {
+  let t = tile as usize / 4;
+  let base = if t >= 27 {
+    let common_yakuhai = t >= 31 || t == 27 + table.round_index as usize / 4;
+    match (known[t], common_yakuhai) {
+      (4, _) => 0,
+      (3, false) => 10,
+      (3, true) => 11,
+      (2, false) => 20,
+      (2, true) => 21,
+      (_, false) => 30,
+      (_, true) => 32,
+    }
+  } else if tiles::terminal(t) {
+    100
+  } else if t % 9 < 2 || t % 9 > 6 {
+    200
+  } else {
+    300
+  };
+  base
+    + if base == 0 {
+      0
+    } else {
+      i32::from(tiles::dora(table, tile))
+    }
 }
 
 fn apply_meld(table: &TableState, meld: &Meld) -> TableState {

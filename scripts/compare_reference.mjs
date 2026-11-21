@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { decide } = require('../release/node');
 let failed = false;
-const paths = process.argv.length > 2 ? process.argv.slice(2) : ['tests/reference.json', 'tests/defence-reference.json'];
+const paths = process.argv.length > 2 ? process.argv.slice(2) : ['tests/reference.json', 'tests/defence-reference.json', 'tests/shanten-reference.json'];
 for (const path of paths) {
   const corpus = JSON.parse(await readFile(path, 'utf8'));
   const differences = [];

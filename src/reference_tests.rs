@@ -207,3 +207,55 @@ fn defensive_components_match_the_python_oracle() {
     differences.join("\n")
   );
 }
+
+#[test]
+fn one_shanten_second_level_matches_the_python_oracle() {
+  let corpus: serde_json::Value =
+    serde_json::from_str(include_str!("../tests/shanten-reference.json")).unwrap();
+  let mut differences = Vec::new();
+  let mut checked = 0;
+  for f in corpus["fixtures"].as_array().unwrap() {
+    let request: Request = serde_json::from_value(f["request"].clone()).unwrap();
+    let known = tiles::known(&request.table);
+    let mut evaluator = Evaluator::default();
+    let raw = evaluator.candidates(&request.table, &request.table.hand, &known);
+    for expected in f["expected"]["secondLevel"].as_array().unwrap() {
+      let tile = expected["tile"].as_u64().unwrap() as Tile;
+      let mut candidate = raw.iter().find(|c| c.tile / 4 == tile / 4).unwrap().clone();
+      evaluator.second_level(&request.table, &mut candidate, &known, &request.context);
+      let actual = serde_json::to_value(&candidate).unwrap();
+      for field in [
+        "shanten",
+        "ukeire",
+        "secondUkeire",
+        "secondCost",
+        "averageSecondLevelWaits",
+        "averageSecondLevelCost",
+      ] {
+        let a = actual[field].as_f64().unwrap();
+        let e = expected[field].as_f64().unwrap();
+        checked += 1;
+        if (a - e).abs() > 0.000001 {
+          differences.push(format!(
+            "{} tile {} {}: {} != {}",
+            f["name"], tile, field, a, e
+          ));
+        }
+      }
+      assert_eq!(
+        candidate.waits,
+        serde_json::from_value::<Vec<u8>>(expected["waits"].clone()).unwrap(),
+        "{} tile {} waits",
+        f["name"],
+        tile
+      );
+    }
+  }
+  assert_eq!(checked, 4968);
+  assert!(
+    differences.is_empty(),
+    "{} mismatches:\n{}",
+    differences.len(),
+    differences.join("\n")
+  );
+}
