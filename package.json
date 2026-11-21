@@ -1,0 +1,11 @@
+{
+  "name": "rs-mahjong-bot-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build": "bash build.sh",
+    "build:node": "bash build.sh node",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,5406 @@
+{
+  "upstreamCommit": "112b08faab08ee862813de06cb5acc5db1c4feb0",
+  "seed": 20261121,
+  "fixtures": [
+    {
+      "name": "reference-hand-0",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            12,
+            17,
+            32,
+            36,
+            53,
+            68,
+            72,
+            73,
+            74,
+            80,
+            84,
+            89,
+            92,
+            96
+          ],
+          "drawnTile": 96,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 17,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 32,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 36,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 53,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 68,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 72,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 73,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 74,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 84,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 89,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 92,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 96,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 17,
+        "riichi": false,
+        "shanten": 2,
+        "ukeire": 28
+      }
+    },
+    {
+      "name": "reference-hand-1",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            0,
+            4,
+            8,
+            12,
+            17,
+            20,
+            24,
+            28,
+            32,
+            36,
+            40,
+            44,
+            108,
+            109
+          ],
+          "drawnTile": 109,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 0,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 0,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 17,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 17,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 24,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 24,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 28,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 28,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 32,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 32,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 36,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 36,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 40,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 40,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 44,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 44,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 108,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 108,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 109,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 109,
+            "riichi": true
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 9,
+        "riichi": true,
+        "shanten": 0,
+        "ukeire": 7
+      }
+    },
+    {
+      "name": "reference-hand-2",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            0,
+            4,
+            8,
+            12,
+            17,
+            20,
+            60,
+            64,
+            68,
+            76,
+            80,
+            84,
+            108,
+            109
+          ],
+          "drawnTile": 109,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 0,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 0,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 17,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 17,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 60,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 60,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 64,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 64,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 68,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 68,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 76,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 76,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 84,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 84,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 108,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 108,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 109,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 109,
+            "riichi": true
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 0,
+        "riichi": true,
+        "shanten": 0,
+        "ukeire": 10
+      }
+    },
+    {
+      "name": "reference-hand-3",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            4,
+            8,
+            12,
+            13,
+            17,
+            20,
+            44,
+            48,
+            53,
+            76,
+            80,
+            84,
+            112,
+            113
+          ],
+          "drawnTile": 113,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 13,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 13,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 17,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 17,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 44,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 44,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 48,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 48,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 53,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 53,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 76,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 76,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 84,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 84,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 112,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 112,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 113,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 113,
+            "riichi": true
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 13,
+        "riichi": true,
+        "shanten": 0,
+        "ukeire": 7
+      }
+    },
+    {
+      "name": "reference-hand-4",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            0,
+            1,
+            4,
+            5,
+            8,
+            9,
+            12,
+            13,
+            17,
+            18,
+            20,
+            21,
+            24,
+            108
+          ],
+          "drawnTile": 108,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 0,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 0,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 1,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 1,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 5,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 9,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 13,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 13,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 17,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 18,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 21,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 24,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 24,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 108,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 108,
+            "riichi": true
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 27,
+        "riichi": true,
+        "shanten": 0,
+        "ukeire": 7
+      }
+    },
+    {
+      "name": "reference-hand-5",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            0,
+            4,
+            8,
+            12,
+            17,
+            20,
+            36,
+            40,
+            44,
+            92,
+            96,
+            100,
+            108,
+            109
+          ],
+          "drawnTile": 109,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 0,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 0,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 17,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 17,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 36,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 36,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 40,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 40,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 44,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 44,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 92,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 92,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 96,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 96,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 100,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 100,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 108,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 108,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 109,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 109,
+            "riichi": true
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 0,
+        "riichi": true,
+        "shanten": 0,
+        "ukeire": 10
+      }
+    },
+    {
+      "name": "reference-hand-6",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            12,
+            17,
+            18,
+            48,
+            53,
+            56,
+            72,
+            73,
+            74,
+            80,
+            84,
+            89,
+            92,
+            96
+          ],
+          "drawnTile": 96,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": true
+          },
+          {
+            "type": "discard",
+            "tile": 17,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 18,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 48,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 53,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 56,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 72,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 73,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 74,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 84,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 89,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 92,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 96,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 3,
+        "riichi": true,
+        "shanten": 0,
+        "ukeire": 11
+      }
+    },
+    {
+      "name": "reference-hand-7",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            36,
+            40,
+            44,
+            48,
+            53,
+            56,
+            60,
+            64,
+            68,
+            108,
+            109,
+            112,
+            113,
+            116
+          ],
+          "drawnTile": 116,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 36,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 40,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 44,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 48,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 53,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 56,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 60,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 64,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 68,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 108,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 109,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 112,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 113,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 116,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 116,
+            "riichi": true
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 29,
+        "riichi": true,
+        "shanten": 0,
+        "ukeire": 4
+      }
+    },
+    {
+      "name": "random-0",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            1,
+            18,
+            21,
+            41,
+            42,
+            43,
+            44,
+            46,
+            71,
+            86,
+            89,
+            92,
+            93,
+            134
+          ],
+          "drawnTile": 93,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 1,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 18,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 21,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 41,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 42,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 43,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 44,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 46,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 71,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 86,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 89,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 92,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 93,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 134,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 33,
+        "riichi": false,
+        "shanten": 2,
+        "ukeire": 52
+      }
+    },
+    {
+      "name": "random-1",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            19,
+            20,
+            23,
+            29,
+            38,
+            53,
+            59,
+            62,
+            83,
+            88,
+            89,
+            100,
+            104,
+            120
+          ],
+          "drawnTile": 53,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 19,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 23,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 29,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 38,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 53,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 59,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 62,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 83,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 88,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 89,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 100,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 104,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 120,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 9,
+        "riichi": false,
+        "shanten": 2,
+        "ukeire": 12
+      }
+    },
+    {
+      "name": "random-2",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            0,
+            6,
+            33,
+            44,
+            50,
+            55,
+            67,
+            89,
+            94,
+            95,
+            98,
+            110,
+            111,
+            133
+          ],
+          "drawnTile": 111,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 0,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 6,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 33,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 44,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 50,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 55,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 67,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 89,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 94,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 95,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 98,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 110,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 111,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 133,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 33,
+        "riichi": false,
+        "shanten": 2,
+        "ukeire": 48
+      }
+    },
+    {
+      "name": "random-3",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            5,
+            29,
+            56,
+            62,
+            67,
+            101,
+            110,
+            117,
+            118,
+            119,
+            120,
+            123,
+            132,
+            134
+          ],
+          "drawnTile": 29,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 5,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 29,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 56,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 62,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 67,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 101,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 110,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 117,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 118,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 119,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 120,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 123,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 132,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 134,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 25,
+        "riichi": false,
+        "shanten": 2,
+        "ukeire": 36
+      }
+    },
+    {
+      "name": "random-4",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            1,
+            19,
+            24,
+            30,
+            46,
+            49,
+            67,
+            78,
+            79,
+            87,
+            92,
+            100,
+            118,
+            127
+          ],
+          "drawnTile": 1,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 1,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 19,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 24,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 30,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 46,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 49,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 67,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 78,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 79,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 87,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 92,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 100,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 118,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 127,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 29,
+        "riichi": false,
+        "shanten": 4,
+        "ukeire": 85
+      }
+    },
+    {
+      "name": "random-5",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            7,
+            32,
+            34,
+            56,
+            78,
+            80,
+            95,
+            100,
+            105,
+            121,
+            122,
+            125,
+            131,
+            132
+          ],
+          "drawnTile": 125,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 7,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 32,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 34,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 56,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 78,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 95,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 100,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 105,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 121,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 122,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 125,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 131,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 132,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 1,
+        "riichi": false,
+        "shanten": 4,
+        "ukeire": 56
+      }
+    },
+    {
+      "name": "random-6",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            6,
+            10,
+            16,
+            25,
+            29,
+            43,
+            60,
+            63,
+            64,
+            77,
+            88,
+            97,
+            118,
+            122
+          ],
+          "drawnTile": 122,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 6,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 10,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 16,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 25,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 29,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 43,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 60,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 63,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 64,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 77,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 88,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 97,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 118,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 122,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 29,
+        "riichi": false,
+        "shanten": 4,
+        "ukeire": 81
+      }
+    },
+    {
+      "name": "random-7",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            9,
+            11,
+            13,
+            15,
+            19,
+            51,
+            55,
+            58,
+            66,
+            77,
+            78,
+            99,
+            126,
+            135
+          ],
+          "drawnTile": 58,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 9,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 11,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 13,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 15,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 19,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 51,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 55,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 58,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 66,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 77,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 78,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 99,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 126,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 135,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 33,
+        "riichi": false,
+        "shanten": 2,
+        "ukeire": 49
+      }
+    },
+    {
+      "name": "random-8",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            20,
+            29,
+            42,
+            44,
+            53,
+            55,
+            69,
+            75,
+            76,
+            80,
+            121,
+            129,
+            131,
+            133
+          ],
+          "drawnTile": 53,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 29,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 42,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 44,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 53,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 55,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 69,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 75,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 76,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 121,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 129,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 131,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 133,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 33,
+        "riichi": false,
+        "shanten": 2,
+        "ukeire": 16
+      }
+    },
+    {
+      "name": "random-9",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            3,
+            26,
+            45,
+            48,
+            57,
+            59,
+            62,
+            66,
+            70,
+            75,
+            82,
+            108,
+            114,
+            135
+          ],
+          "drawnTile": 70,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 3,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 26,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 45,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 48,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 57,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 59,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 62,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 66,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 70,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 75,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 82,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 108,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 114,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 135,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 33,
+        "riichi": false,
+        "shanten": 3,
+        "ukeire": 50
+      }
+    },
+    {
+      "name": "random-10",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            7,
+            14,
+            18,
+            35,
+            52,
+            57,
+            61,
+            71,
+            90,
+            94,
+            95,
+            98,
+            110,
+            131
+          ],
+          "drawnTile": 57,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 7,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 14,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 18,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 35,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 52,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 57,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 61,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 71,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 90,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 94,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 95,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 98,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 110,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 131,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 32,
+        "riichi": false,
+        "shanten": 3,
+        "ukeire": 65
+      }
+    },
+    {
+      "name": "random-11",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            8,
+            12,
+            19,
+            20,
+            31,
+            65,
+            68,
+            75,
+            81,
+            95,
+            108,
+            110,
+            118,
+            119
+          ],
+          "drawnTile": 95,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 19,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 31,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 65,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 68,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 75,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 81,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 95,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 108,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 110,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 118,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 119,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 23,
+        "riichi": false,
+        "shanten": 2,
+        "ukeire": 16
+      }
+    },
+    {
+      "name": "random-12",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            4,
+            26,
+            31,
+            37,
+            44,
+            60,
+            73,
+            94,
+            108,
+            116,
+            124,
+            129,
+            133,
+            135
+          ],
+          "drawnTile": 73,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 26,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 31,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 37,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 44,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 60,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 73,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 94,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 108,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 116,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 124,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 129,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 133,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 135,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 29,
+        "riichi": false,
+        "shanten": 5,
+        "ukeire": 86
+      }
+    },
+    {
+      "name": "random-13",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            1,
+            13,
+            26,
+            28,
+            49,
+            61,
+            66,
+            74,
+            82,
+            90,
+            91,
+            100,
+            122,
+            127
+          ],
+          "drawnTile": 90,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 1,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 13,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 26,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 28,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 49,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 61,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 66,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 74,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 82,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 90,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 91,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 100,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 122,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 127,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 0,
+        "riichi": false,
+        "shanten": 4,
+        "ukeire": 73
+      }
+    },
+    {
+      "name": "random-14",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            47,
+            52,
+            53,
+            58,
+            74,
+            76,
+            79,
+            85,
+            89,
+            100,
+            112,
+            114,
+            123,
+            127
+          ],
+          "drawnTile": 114,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 47,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 52,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 53,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 58,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 74,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 76,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 79,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 85,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 89,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 100,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 112,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 114,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 123,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 127,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 30,
+        "riichi": false,
+        "shanten": 3,
+        "ukeire": 20
+      }
+    },
+    {
+      "name": "random-15",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            0,
+            4,
+            16,
+            30,
+            38,
+            50,
+            58,
+            65,
+            73,
+            85,
+            87,
+            99,
+            117,
+            131
+          ],
+          "drawnTile": 16,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 0,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 16,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 30,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 38,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 50,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 58,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 65,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 73,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 85,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 87,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 99,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 117,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 131,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 29,
+        "riichi": false,
+        "shanten": 5,
+        "ukeire": 93
+      }
+    },
+    {
+      "name": "random-16",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            0,
+            12,
+            25,
+            36,
+            37,
+            44,
+            52,
+            80,
+            86,
+            91,
+            100,
+            115,
+            117,
+            123
+          ],
+          "drawnTile": 91,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 0,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 25,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 36,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 37,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 44,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 52,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 86,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 91,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 100,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 115,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 117,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 123,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 29,
+        "riichi": false,
+        "shanten": 4,
+        "ukeire": 60
+      }
+    },
+    {
+      "name": "random-17",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            1,
+            16,
+            37,
+            51,
+            60,
+            61,
+            65,
+            71,
+            74,
+            80,
+            98,
+            105,
+            106,
+            112
+          ],
+          "drawnTile": 112,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 1,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 16,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 37,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 51,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 60,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 61,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 65,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 71,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 74,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 98,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 105,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 106,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 112,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 28,
+        "riichi": false,
+        "shanten": 4,
+        "ukeire": 77
+      }
+    },
+    {
+      "name": "random-18",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            4,
+            8,
+            10,
+            14,
+            27,
+            43,
+            47,
+            64,
+            85,
+            102,
+            103,
+            105,
+            122,
+            130
+          ],
+          "drawnTile": 27,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 10,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 14,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 27,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 43,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 47,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 64,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 85,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 102,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 103,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 105,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 122,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 130,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 32,
+        "riichi": false,
+        "shanten": 4,
+        "ukeire": 85
+      }
+    },
+    {
+      "name": "random-19",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            2,
+            13,
+            22,
+            30,
+            34,
+            44,
+            46,
+            66,
+            76,
+            85,
+            105,
+            114,
+            118,
+            131
+          ],
+          "drawnTile": 2,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 2,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 13,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 22,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 30,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 34,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 44,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 46,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 66,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 76,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 85,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 105,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 114,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 118,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 131,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 29,
+        "riichi": false,
+        "shanten": 4,
+        "ukeire": 57
+      }
+    },
+    {
+      "name": "random-20",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            1,
+            3,
+            9,
+            12,
+            36,
+            45,
+            52,
+            79,
+            82,
+            83,
+            94,
+            104,
+            115,
+            122
+          ],
+          "drawnTile": 94,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 1,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 3,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 9,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 12,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 36,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 45,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 52,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 79,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 82,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 83,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 94,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 104,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 115,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 122,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 28,
+        "riichi": false,
+        "shanten": 4,
+        "ukeire": 69
+      }
+    },
+    {
+      "name": "random-21",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            0,
+            7,
+            10,
+            42,
+            57,
+            59,
+            62,
+            80,
+            92,
+            99,
+            103,
+            111,
+            120,
+            129
+          ],
+          "drawnTile": 59,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 0,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 7,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 10,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 42,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 57,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 59,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 62,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 80,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 92,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 99,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 103,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 111,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 120,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 129,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 32,
+        "riichi": false,
+        "shanten": 3,
+        "ukeire": 57
+      }
+    },
+    {
+      "name": "random-22",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            2,
+            16,
+            18,
+            21,
+            22,
+            29,
+            38,
+            43,
+            58,
+            66,
+            77,
+            115,
+            118,
+            125
+          ],
+          "drawnTile": 43,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 2,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 16,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 18,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 21,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 22,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 29,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 38,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 43,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 58,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 66,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 77,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 115,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 118,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 125,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 29,
+        "riichi": false,
+        "shanten": 4,
+        "ukeire": 59
+      }
+    },
+    {
+      "name": "random-23",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            4,
+            39,
+            56,
+            68,
+            69,
+            75,
+            94,
+            110,
+            115,
+            118,
+            119,
+            124,
+            127,
+            129
+          ],
+          "drawnTile": 118,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 39,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 56,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 68,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 69,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 75,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 94,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 110,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 115,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 118,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 119,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 124,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 127,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 129,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 28,
+        "riichi": false,
+        "shanten": 5,
+        "ukeire": 87
+      }
+    },
+    {
+      "name": "random-24",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            4,
+            13,
+            23,
+            52,
+            61,
+            63,
+            76,
+            77,
+            104,
+            124,
+            125,
+            126,
+            132,
+            133
+          ],
+          "drawnTile": 104,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 13,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 23,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 52,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 61,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 63,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 76,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 77,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 104,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 124,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 125,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 126,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 132,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 133,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 26,
+        "riichi": false,
+        "shanten": 2,
+        "ukeire": 17
+      }
+    },
+    {
+      "name": "random-25",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            1,
+            11,
+            15,
+            21,
+            24,
+            33,
+            38,
+            54,
+            56,
+            61,
+            75,
+            84,
+            86,
+            117
+          ],
+          "drawnTile": 11,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 1,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 11,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 15,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 21,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 24,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 33,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 38,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 54,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 56,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 61,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 75,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 84,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 86,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 117,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 29,
+        "riichi": false,
+        "shanten": 2,
+        "ukeire": 12
+      }
+    },
+    {
+      "name": "random-26",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            6,
+            9,
+            30,
+            32,
+            42,
+            48,
+            50,
+            64,
+            79,
+            99,
+            102,
+            106,
+            109,
+            120
+          ],
+          "drawnTile": 120,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 6,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 9,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 30,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 32,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 42,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 48,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 50,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 64,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 79,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 99,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 102,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 106,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 109,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 120,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 30,
+        "riichi": false,
+        "shanten": 3,
+        "ukeire": 58
+      }
+    },
+    {
+      "name": "random-27",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            4,
+            8,
+            28,
+            30,
+            38,
+            44,
+            54,
+            57,
+            63,
+            78,
+            84,
+            104,
+            124,
+            135
+          ],
+          "drawnTile": 124,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 4,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 8,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 28,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 30,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 38,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 44,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 54,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 57,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 63,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 78,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 84,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 104,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 124,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 135,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 33,
+        "riichi": false,
+        "shanten": 2,
+        "ukeire": 16
+      }
+    },
+    {
+      "name": "random-28",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            2,
+            5,
+            13,
+            25,
+            60,
+            75,
+            76,
+            79,
+            82,
+            90,
+            94,
+            103,
+            118,
+            135
+          ],
+          "drawnTile": 2,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 2,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 5,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 13,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 25,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 60,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 75,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 76,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 79,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 82,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 90,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 94,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 103,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 118,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 135,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 33,
+        "riichi": false,
+        "shanten": 4,
+        "ukeire": 83
+      }
+    },
+    {
+      "name": "random-29",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            2,
+            28,
+            30,
+            33,
+            44,
+            63,
+            66,
+            84,
+            88,
+            97,
+            98,
+            100,
+            103,
+            121
+          ],
+          "drawnTile": 44,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 2,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 28,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 30,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 33,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 44,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 63,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 66,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 84,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 88,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 97,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 98,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 100,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 103,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 121,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 0,
+        "riichi": false,
+        "shanten": 3,
+        "ukeire": 30
+      }
+    },
+    {
+      "name": "random-30",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            14,
+            31,
+            34,
+            37,
+            69,
+            70,
+            71,
+            72,
+            87,
+            91,
+            93,
+            116,
+            123,
+            132
+          ],
+          "drawnTile": 71,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 14,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 31,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 34,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 37,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 69,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 70,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 71,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 72,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 87,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 91,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 93,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 116,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 123,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 132,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 33,
+        "riichi": false,
+        "shanten": 3,
+        "ukeire": 51
+      }
+    },
+    {
+      "name": "random-31",
+      "request": {
+        "table": {
+          "seat": 0,
+          "dealer": 1,
+          "roundIndex": 0,
+          "tilesRemaining": 60,
+          "hand": [
+            7,
+            20,
+            21,
+            30,
+            37,
+            50,
+            52,
+            53,
+            74,
+            77,
+            92,
+            99,
+            117,
+            124
+          ],
+          "drawnTile": 92,
+          "doraIndicators": [
+            33
+          ],
+          "players": [
+            {
+              "score": 25000,
+              "initialSeat": 0
+            },
+            {
+              "score": 25000,
+              "initialSeat": 1
+            },
+            {
+              "score": 25000,
+              "initialSeat": 2
+            },
+            {
+              "score": 25000,
+              "initialSeat": 3
+            }
+          ]
+        },
+        "legalActions": [
+          {
+            "type": "discard",
+            "tile": 7,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 20,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 21,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 30,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 37,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 50,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 52,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 53,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 74,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 77,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 92,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 99,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 117,
+            "riichi": false
+          },
+          {
+            "type": "discard",
+            "tile": 124,
+            "riichi": false
+          }
+        ]
+      },
+      "expected": {
+        "tileType": 29,
+        "riichi": false,
+        "shanten": 4,
+        "ukeire": 71
+      }
+    }
+  ]
+}

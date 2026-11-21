@@ -1,0 +1,137 @@
+use crate::{defence, efficiency::Evaluator, placement::Placement, scoring, tiles, *};
+
+fn table() -> TableState {
+  let data: serde_json::Value =
+    serde_json::from_str(include_str!("../tests/reference.json")).unwrap();
+  serde_json::from_value(data["fixtures"][0]["request"]["table"].clone()).unwrap()
+}
+
+#[test]
+fn placement_respects_oorasu_points_and_initial_seat_ties() {
+  let mut t = table();
+  t.round_index = 7;
+  t.players[0].score = 18000;
+  t.players[1].score = 32000;
+  t.players[2].score = 27000;
+  t.players[3].score = 25000;
+  let p = Placement::new(&t);
+  assert_eq!(p.rank, 3);
+  assert_eq!(p.needed(), 7000);
+  assert_eq!(p.riichi(true, 8, 3900, 2000), Some(true));
+  assert!(!p.take_ron(1, 1000));
+  assert!(p.take_ron(3, 3900));
+  assert!(p.must_push(&[1], 3, 1000));
+  t.players[0].score = 50000;
+  t.players[1].score = 25000;
+  t.players[2].score = 15000;
+  t.players[3].score = 10000;
+  let p = Placement::new(&t);
+  assert_eq!(p.riichi(true, 8, 12000, 8000), Some(false));
+  assert_eq!(p.danger_modifier(), -3);
+  t.players[0].score = 10000;
+  t.players[3].score = 10000;
+  assert_eq!(Placement::new(&t).rank, 2);
+  t.players[0].initial_seat = 3;
+  t.players[3].initial_seat = 0;
+  assert_eq!(Placement::new(&t).needed(), 100);
+}
+
+#[test]
+fn dora_cycles_and_physical_observations_are_not_double_counted() {
+  assert_eq!(
+    (
+      tiles::dora_type(8),
+      tiles::dora_type(17),
+      tiles::dora_type(26)
+    ),
+    (0, 9, 18)
+  );
+  assert_eq!((tiles::dora_type(30), tiles::dora_type(33)), (27, 31));
+  let mut t = table();
+  t.hand = vec![0, 1];
+  t.dora_indicators = vec![0];
+  t.players[1].discards.push(Discard {
+    tile: 2,
+    tsumogiri: false,
+    riichi: false,
+    turn: Some(0),
+  });
+  t.players[2].melds.push(Meld {
+    kind: MeldKind::Chi,
+    tiles: vec![2, 4, 8],
+    called_tile: Some(2),
+    from: Some(1),
+  });
+  assert_eq!(tiles::known(&t)[0], 4);
+  assert_eq!(tiles::live(&tiles::known(&t), 0), 0);
+}
+
+#[test]
+fn genbutsu_and_post_riichi_public_discards_are_safe_only_against_that_player() {
+  let mut t = table();
+  t.dora_indicators.clear();
+  let tile = t.hand[0];
+  let ty = tile as usize / 4;
+  t.players[1].riichi = true;
+  t.players[1].riichi_turn = Some(10);
+  t.players[2].discards.push(Discard {
+    tile: (tile / 4) * 4 + 3,
+    tsumogiri: false,
+    riichi: false,
+    turn: Some(11),
+  });
+  let known = tiles::known(&t);
+  assert!(defence::safe_types(&t, 1)[ty]);
+  assert_eq!(defence::danger(&t, 1, tile, &known).0, 0);
+  t.players[2].discards[0].turn = Some(9);
+  assert!(!defence::safe_types(&t, 1)[ty]);
+  assert!(defence::danger(&t, 1, tile, &tiles::known(&t)).0 > 0);
+}
+
+#[test]
+fn reference_threat_thresholds_do_not_treat_every_open_hand_as_tenpai() {
+  let mut t = table();
+  t.hand = vec![];
+  t.dora_indicators.clear();
+  t.players[1].melds.push(Meld {
+    kind: MeldKind::Pon,
+    tiles: vec![124, 125, 126],
+    called_tile: Some(124),
+    from: Some(3),
+  });
+  assert!(defence::threats(&t).is_empty());
+  t.players[1].riichi = true;
+  assert_eq!(defence::threats(&t), vec![1]);
+  t.players[1].riichi = false;
+  t.players[1].discards = vec![
+    Discard {
+      tile: 12,
+      tsumogiri: false,
+      riichi: false,
+      turn: None
+    };
+    16
+  ];
+  assert_eq!(defence::threats(&t), vec![1]);
+}
+
+#[test]
+fn riichi_rust_supplies_real_yaku_values_for_placement_and_riichi() {
+  let mut t = table();
+  t.dora_indicators.clear();
+  // 123m123p123s111z2z + 2z: sanshoku, chanta, round-wind yakuhai.
+  let hand = vec![0, 4, 8, 36, 40, 44, 72, 76, 80, 108, 109, 110, 112];
+  assert_eq!(scoring::cost(&t, &hand, 28, false, false), 8000);
+  assert_eq!(scoring::cost(&t, &hand, 28, true, false), 12000);
+  assert_eq!(scoring::cost(&t, &hand, 28, false, true), 12000);
+}
+
+#[test]
+fn seven_pairs_is_selected_using_the_reference_hand_structure_rule() {
+  let t = table();
+  let mut e = Evaluator::default();
+  let hand = vec![0, 1, 8, 9, 16, 17, 44, 45, 76, 77, 112, 113, 132];
+  assert_eq!(e.structure(&t, &hand), (0, true));
+  let own = tiles::counts(&hand);
+  assert_eq!(e.waits(&hand, &own, true).1, vec![33]);
+}
