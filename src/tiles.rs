@@ -199,6 +199,18 @@ pub fn validate(request: &Request) -> Result<(), BotError> {
   {
     return err("invalid offeredTile/offeredBy");
   }
+  if let Some(state) = &request.context.hand_state {
+    let mut seen = [false; 34];
+    if !(-1..=8).contains(&state.shanten)
+      || state.ukeire > 136
+      || state
+        .waits
+        .iter()
+        .any(|&t| t > 33 || std::mem::replace(&mut seen[t as usize], true))
+    {
+      return err("invalid saved hand state");
+    }
+  }
   if request.context.suit.is_some_and(|s| s > 2)
     || request.context.planned_discard.is_some_and(|t| t > 135)
   {

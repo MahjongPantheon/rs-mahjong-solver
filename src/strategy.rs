@@ -19,6 +19,7 @@ pub fn choose(
     strategy: Some(strategy),
     suit,
     planned_discard: None,
+    hand_state: previous.hand_state.clone(),
   };
   let closed = tiles::counts(&table.hand);
   let unsuitable: usize = (0..34)
@@ -211,7 +212,10 @@ pub fn choose(
   if offered.is_some() && shanten == 1 {
     return selected(Strategy::OpenTenpai, None);
   }
-  PolicyContext::default()
+  PolicyContext {
+    hand_state: previous.hand_state.clone(),
+    ..PolicyContext::default()
+  }
 }
 
 pub fn suitable(context: &PolicyContext, t: usize) -> bool {

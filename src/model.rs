@@ -178,6 +178,15 @@ pub enum Strategy {
   OpenTenpai,
 }
 
+/// Last completed discard evaluation, retained explicitly by the caller.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct HandState {
+  pub shanten: i8,
+  pub waits: Vec<u8>,
+  pub ukeire: u16,
+}
+
 /// Explicit caller-owned memory preserves the upstream bot's sticky opening strategy.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -188,6 +197,8 @@ pub struct PolicyContext {
   pub suit: Option<u8>,
   #[serde(default)]
   pub planned_discard: Option<Tile>,
+  #[serde(default)]
+  pub hand_state: Option<HandState>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

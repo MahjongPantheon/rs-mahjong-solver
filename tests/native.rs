@@ -241,3 +241,87 @@ fn declares_closed_and_added_kans_when_they_preserve_live_waits() {
   b.legal_actions.push(Action::Meld { meld: meld.clone() });
   assert_eq!(decide(&b).unwrap().action, Action::Meld { meld });
 }
+
+#[test]
+fn tenpai_reference_decisions() {
+  let corpus: serde_json::Value =
+    serde_json::from_str(include_str!("tenpai-reference.json")).unwrap();
+  for fixture in corpus["fixtures"].as_array().unwrap() {
+    let request: Request = serde_json::from_value(fixture["request"].clone()).unwrap();
+    let result = decide(&request).unwrap();
+    let expected = &fixture["expected"];
+    assert_eq!(
+      serde_json::to_value(result.action).unwrap(),
+      serde_json::json!({
+        "type": "discard", "tile": result.candidates[0].tile, "riichi": expected["riichi"]
+      }),
+      "{}",
+      fixture["name"]
+    );
+    assert_eq!(
+      result.candidates[0].tile / 4,
+      expected["tileType"].as_u64().unwrap() as u8,
+      "{}",
+      fixture["name"]
+    );
+    assert_eq!(
+      result.candidates[0].shanten,
+      expected["shanten"].as_i64().unwrap() as i8,
+      "{}",
+      fixture["name"]
+    );
+    assert_eq!(
+      result.candidates[0].ukeire,
+      expected["ukeire"].as_u64().unwrap() as u16,
+      "{}",
+      fixture["name"]
+    );
+  }
+}
+
+#[test]
+fn kan_reference_decisions_with_saved_hand_metrics() {
+  let corpus: serde_json::Value = serde_json::from_str(include_str!("kan-reference.json")).unwrap();
+  for fixture in corpus["fixtures"].as_array().unwrap() {
+    let request: Request = serde_json::from_value(fixture["request"].clone()).unwrap();
+    let result = decide(&request).unwrap();
+    let is_kan = matches!(result.action, Action::Meld { .. });
+    assert_eq!(
+      is_kan,
+      fixture["expected"]["kan"].as_bool().unwrap(),
+      "{}",
+      fixture["name"]
+    );
+    if is_kan {
+      assert_eq!(
+        serde_json::to_value(result.action).unwrap(),
+        fixture["expected"]["action"],
+        "{}",
+        fixture["name"]
+      );
+    }
+  }
+}
+
+#[test]
+fn discard_returns_caller_owned_hand_metrics_and_validates_them() {
+  let mut r = request("123456789m123p11z");
+  let result = decide(&r).unwrap();
+  let c = &result.candidates[0];
+  assert_eq!(
+    result.context.hand_state,
+    Some(HandState {
+      shanten: c.shanten,
+      waits: c.waits.clone(),
+      ukeire: c.ukeire
+    })
+  );
+  r.context.hand_state = Some(HandState {
+    shanten: 0,
+    waits: vec![34],
+    ukeire: 2,
+  });
+  assert!(decide(&r).unwrap_err().0.contains("saved hand state"));
+  r.context.hand_state.as_mut().unwrap().waits = vec![1, 1];
+  assert!(decide(&r).is_err());
+}

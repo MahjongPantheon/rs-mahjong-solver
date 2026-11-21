@@ -259,3 +259,73 @@ fn one_shanten_second_level_matches_the_python_oracle() {
     differences.join("\n")
   );
 }
+
+#[test]
+fn tenpai_decompositions_and_wait_values_match_reference() {
+  let corpus: serde_json::Value =
+    serde_json::from_str(include_str!("../tests/tenpai-reference.json")).unwrap();
+  let mut checks = 0;
+  for fixture in corpus["fixtures"].as_array().unwrap() {
+    let request: Request = serde_json::from_value(fixture["request"].clone()).unwrap();
+    let table = &request.table;
+    let result = crate::decide(&request).unwrap();
+    for c in fixture["expected"]["tenpai"].as_array().unwrap() {
+      let tile = c["tile"].as_u64().unwrap() as u8;
+      let actual = result
+        .candidates
+        .iter()
+        .find(|x| x.tile / 4 == tile / 4)
+        .unwrap();
+      let hand: Vec<_> = table
+        .hand
+        .iter()
+        .copied()
+        .filter(|&t| t != actual.tile)
+        .collect();
+      let name = format!("{} tile {}", fixture["name"], tile);
+      assert_eq!(
+        actual.with_riichi,
+        c["withRiichi"].as_bool().unwrap(),
+        "{name} riichi"
+      );
+      assert_eq!(
+        actual.expected_value,
+        c["expectedValue"].as_u64().unwrap(),
+        "{name} value"
+      );
+      assert_eq!(
+        actual.furiten,
+        c["furiten"].as_bool().unwrap(),
+        "{name} furiten"
+      );
+      assert_eq!(
+        serde_json::to_value(crate::policy::tanki_type(
+          table,
+          actual,
+          &tiles::known(table)
+        ))
+        .unwrap(),
+        c["tankiType"],
+        "{name} tanki category"
+      );
+      if actual.waits.len() == 1 {
+        let pattern = crate::riichi::first_pattern(table, &hand, actual.waits[0]);
+        assert_eq!(
+          serde_json::to_value(pattern).unwrap(),
+          c["pattern"],
+          "{name} decomposition"
+        );
+        let value = crate::scoring::wait_value(
+          table,
+          &hand,
+          actual.waits[0],
+          actual.with_riichi,
+          actual.furiten,
+        );
+        assert_eq!(value, c["handCost"].as_u64().unwrap(), "{name} hand cost");
+      }
+      checks += 1;
+    }
+  }
+  assert!(checks > 250);
+}

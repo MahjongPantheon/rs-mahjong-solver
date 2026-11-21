@@ -25,11 +25,17 @@ impl Evaluator {
         - orphan_types.iter().filter(|&&i| counts[i] > 0).count() as i8
         - i8::from(orphan_types.iter().any(|&i| counts[i] >= 2));
       // The reference deliberately selects chiitoitsu separately and never pursues kokushi.
-      // riichi-rust exposes a combined minimum; disambiguate only if a special hand can win.
+      // riichi-rust exposes a combined minimum. Disambiguate special hands and
+      // verify tenpai/agari: overlapping triplets and runs can hide a winning form.
       if best >= pairs.min(kokushi) {
         best = 8;
         let mut work = *counts;
         search(&mut work, 0, fixed, 0, 0, &mut best);
+      } else if best == 0
+        && counts.iter().map(|&n| n as usize).sum::<usize>() % 3 == 2
+        && regular_agari(counts)
+      {
+        best = -1;
       }
       best
     };
@@ -252,6 +258,47 @@ impl Evaluator {
       }
     }
   }
+}
+
+// A winning-form check is sufficient for riichi-rust's ambiguous triplet/run
+// tenpai result; avoid running full shanten search for every hypothetical draw.
+fn regular_agari(counts: &[u8; 34]) -> bool {
+  fn sets(c: &mut [u8; 34]) -> bool {
+    let Some(t) = c.iter().position(|&n| n > 0) else {
+      return true;
+    };
+    if c[t] >= 3 {
+      c[t] -= 3;
+      let complete = sets(c);
+      c[t] += 3;
+      if complete {
+        return true;
+      }
+    }
+    if t < 27 && t % 9 <= 6 && c[t + 1] > 0 && c[t + 2] > 0 {
+      for n in &mut c[t..=t + 2] {
+        *n -= 1;
+      }
+      let complete = sets(c);
+      for n in &mut c[t..=t + 2] {
+        *n += 1;
+      }
+      if complete {
+        return true;
+      }
+    }
+    false
+  }
+  for t in 0..34 {
+    if counts[t] >= 2 {
+      let mut c = *counts;
+      c[t] -= 2;
+      if sets(&mut c) {
+        return true;
+      }
+    }
+  }
+  false
 }
 
 fn search(c: &mut [u8; 34], start: usize, melds: i8, taatsu: i8, pair: i8, best: &mut i8) {

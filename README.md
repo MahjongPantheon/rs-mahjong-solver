@@ -82,9 +82,13 @@ The native library does not depend on wasm-bindgen unless the `wasm` feature is 
 - A discard decision requires `14 - 3*melds` concealed tiles; reactions require
   `13 - 3*melds`. The engine provides all permitted physical choices, including red variants.
 
-The original bot retains its opening strategy and planned post-call discard. To preserve
-that behavior without shared state, pass `result.context` back in the next request and
-reset it at every deal. Context is optional, serializable and specific to one player.
+The original bot retains its opening strategy, planned post-call discard and last hand
+assessment. Pass `result.context` back in the next request and reset it at every deal.
+Context is optional, serializable and specific to one player. Its `handState` contains
+`shanten`, zero-based `waits` and live `ukeire` from the last discard evaluation. Those
+saved metrics affect kan thresholds and own-turn strategy activation even after other
+players reveal more tiles. Without context, the library reconstructs from the current
+snapshot, which can differ from the reference's historical assessment.
 All computation caches are local to one call; identical requests give identical results.
 
 For faithful defense, supply chronological public discards (`turn`, `tsumogiri`, `riichi`),
@@ -106,12 +110,15 @@ matagi/aidayonken patterns, push/fold borders, and final-round placement rules.
 
 Exact move-for-move parity across the full upstream test suite is **not established**.
 See [docs/parity.md](docs/parity.md) for the tested corpus and remaining differences.
-The current oracle checks 488 exact decisions, 3,119 danger estimates, 6,238
-threat-cost estimates and 828 detailed one-shanten candidate forecasts. Next gaps
-include fine tanki tie breaks, opening-plan history and broader call/kan coverage.
+The current oracle checks 684 exact discard decisions, 245 kan declaration decisions,
+3,119 danger estimates, 6,238 threat-cost estimates, 828 detailed one-shanten forecasts
+and 360 tenpai candidate assessments. Tanki priorities cover value, furiten, live waits,
+suji/kabe and decomposition order. Remaining gaps include wider call and strategy
+transitions, replay histories and calculator differences.
 This is not a playing-strength benchmark.
 
 The reference's default abort on offered kyuushu kyuuhai is retained; kokushi is not an
 offensive target. Riichi-rust's combined shanten includes kokushi/seven pairs; the port
-disambiguates the regular-hand minimum when either special form ties or beats it, then
-applies the reference's explicit seven-pairs selection rule.
+disambiguates the regular-hand minimum when either special form ties or beats it,
+checks ambiguous triplet/sequence winning forms, then applies the reference's explicit
+seven-pairs selection rule.

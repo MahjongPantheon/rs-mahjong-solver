@@ -150,15 +150,21 @@ pub fn should_riichi(
   {
     return true;
   }
-  if tanki {
-    if !suji && !kabe {
-      return false;
+  for group in first_pattern(table, &hand, wait as u8) {
+    if !group.contains(&(wait as u8)) {
+      continue;
     }
-    if step < 6 && (n == 1 || (3..=5).contains(&rank)) {
-      return false;
+    if group.len() == 2 {
+      if !suji && !kabe {
+        return false;
+      }
+      if step < 6 && (n == 1 || (3..=5).contains(&rank)) {
+        return false;
+      }
     }
-  } else if threats.is_empty() && (4..=6).contains(&rank) {
-    return n == 4 || step >= 6;
+    if group.len() == 3 && group[0] != group[1] && threats.is_empty() && (4..=6).contains(&rank) {
+      return n == 4 || step >= 6;
+    }
   }
   true
 }
@@ -178,27 +184,41 @@ pub fn self_suji(table: &TableState, t: usize, discard: Option<Tile>) -> bool {
 pub fn self_kabe(known: &[u8; 34], t: usize) -> bool {
   crate::defence::strong_kabe(known, t)
 }
+/// Upstream chooses the lexicographically first complete decomposition. Normalize
+/// riichi-rust's groups and include fixed melds before comparing alternatives.
+pub fn first_pattern(table: &TableState, hand: &[Tile], wait: u8) -> Vec<Vec<u8>> {
+  let mut counts: Vec<i8> = tiles::counts(hand).iter().map(|&n| n as i8).collect();
+  counts[wait as usize] += 1;
+  let fixed: Vec<Vec<u8>> = table
+    .me()
+    .melds
+    .iter()
+    .map(|m| m.tiles.iter().map(|t| t / 4).collect())
+    .collect();
+  riichi_rust::find_all_agari_patterns(&counts)
+    .into_iter()
+    .map(|pattern| {
+      let mut groups: Vec<Vec<u8>> = pattern
+        .into_iter()
+        .map(|group| group.into_iter().map(|t| (t - 1) as u8).collect())
+        .collect();
+      groups.extend(fixed.iter().cloned());
+      for group in &mut groups {
+        group.sort_unstable();
+      }
+      groups.sort();
+      groups
+    })
+    .min()
+    .unwrap_or_default()
+}
+
 pub fn wait_kind(table: &TableState, hand: &[Tile], wait: u8) -> (bool, bool) {
-  let mut tiles: Vec<_> = hand.iter().map(|t| (t / 4 + 1) as i8).collect();
-  for meld in &table.me().melds {
-    if !meld.open() {
-      tiles.extend(meld.tiles.iter().take(3).map(|t| (t / 4 + 1) as i8));
-    }
-  }
-  tiles.push((wait + 1) as i8);
-  tiles.sort_unstable();
-  let mut counts = vec![0_i8; 34];
-  for tile in tiles {
-    counts[(tile - 1) as usize] += 1;
-  }
-  let patterns = riichi_rust::find_all_agari_patterns(&counts);
-  let Some(pattern) = patterns.first() else {
-    return (false, false);
-  };
-  (
-    pattern
-      .iter()
-      .any(|s| s.len() == 2 && s.contains(&((wait + 1) as i8))),
-    pattern.len() == 7,
-  )
+  let pattern = first_pattern(table, hand, wait);
+  // With yaku, the first matching pair/sequence determines the riichi branch.
+  let tanki = pattern
+    .iter()
+    .find(|s| s.contains(&wait) && (s.len() == 2 || s[0] != s[1]))
+    .is_some_and(|s| s.len() == 2);
+  (tanki, pattern.len() == 7)
 }

@@ -6,13 +6,15 @@ Runtime calculations reuse the pinned MahjongPantheon/riichi-rust dependency.
 
 ## Differential coverage
 
-| Corpus | Cases | Matching discard type, riichi, shanten and live uke-ire |
+| Corpus | Cases | Matching policy checks |
 | --- | ---: | ---: |
 | Closed offense (`tests/reference.json`) | 40 | 40 |
 | Riichi defense and placement | 128 | 128 |
 | Open-hand defense and placement | 128 | 128 |
 | One-shanten offense, defense and opening plans | 192 | 192 |
-| Total | 488 | 488 |
+| Tenpai, tanki and decomposition choices | 196 | 196 |
+| Closed, open, added and riichi kans | 245 | 245 |
+| Total | 929 | 929 |
 
 The 256 defense cases in `tests/defence-reference.json` also verify **3,119 exact
 per-opponent tile-danger estimates**, **6,238 assumed hand-cost estimates** (with
@@ -32,6 +34,24 @@ WASM tests compare every decision and all evaluated candidate forecasts, includi
 fractional atodzuke penalties. This corpus improved from 162/192 to 192/192 matching
 decisions during the one-shanten port.
 
+The tenpai corpus (`tests/tenpai-reference.json`, seed 20261124) covers six-pair,
+regular and open hands, plus fixed ambiguous triplet/sequence and suji/kabe shapes.
+Four public-history variants exercise furiten, exhausted waits, strong walls, dora,
+game stages and riichi threats. It improved from **169/196 to 196/196** exact discard,
+riichi, shanten and live-uke-ire matches. Native tests also verify **360 candidate
+assessments**, including 321 tanki categories, hypothetical hand values, furiten,
+riichi flags and lexicographically first decompositions for single-type waits.
+WASM tests compare the decisions and candidate values/flags.
+
+The kan corpus (`tests/kan-reference.json`, seed 20261125) checks **245 declare/decline
+results**, including the exact physical meld for all 128 accepted declarations. A
+declined kan's subsequent discard is not part of this oracle. It includes upstream
+regression shapes, structured random hands, riichi threats, the final tile, and public
+discards since the preceding hand assessment. Retaining that assessment in caller-owned
+`context.handState` resolves **10 historical-metric differences**. Three upstream
+assertions on otherwise allocated snapshots are recorded in `oracleErrors`; they
+provide no decision oracle and are excluded from the 245 comparisons.
+
 The first defense comparison matched 122/128 decisions and 1,696/2,026 danger
 estimates. The defense port now matches all of those cases, plus the open-hand cases.
 
@@ -48,6 +68,8 @@ Regenerate intentionally with the reference's pinned `mahjong==1.2.0.dev7`:
 python scripts/generate_reference.py ../tenhou-python-bot tests/reference.json
 python scripts/generate_defence_reference.py ../tenhou-python-bot tests/defence-reference.json
 python scripts/generate_shanten_reference.py ../tenhou-python-bot tests/shanten-reference.json
+python scripts/generate_tenpai_reference.py ../tenhou-python-bot tests/tenpai-reference.json
+python scripts/generate_kan_reference.py ../tenhou-python-bot tests/kan-reference.json
 ./build.sh
 node scripts/compare_reference.mjs
 ```
@@ -85,6 +107,25 @@ are not required by builds, tests using checked-in fixtures, or runtime calls.
 - Opening-plan activation reconstructs the pre-draw hand's shanten before evaluating
   the new draw, matching the reference's saved-shanten ordering in these cases.
 
+## Tenpai and kan behavior ported
+
+- Tanki ranking first compares hand value, removes zero-value options, prefers
+  non-furiten waits, then applies the reference's honor, terminal and suji/kabe
+  priorities for equal or one-tile-different uke-ire. Dead waits keep their hand
+  value for this comparison, matching upstream's ordering.
+- All-zero expected values fall back to the safest discard without introducing
+  a furiten tie break. Exhausted honors retain their forced-discard behavior when
+  an opening strategy is active, including for closed hands.
+- Decomposition groups and alternatives are ordered lexicographically, including
+  fixed melds. Riichi follows the first applicable pair/sequence branch; tanki
+  classification detects a matching pair anywhere in that first decomposition.
+- A narrow regular-agari check corrects a riichi-rust shanten result that misses
+  an overlapping triplet/sequence winning form. Scoring still uses riichi-rust.
+- Closed/open/added kan efficiency checks use current visibility, while open/added
+  kan thresholds and riichi-kan comparisons use saved metrics where upstream does.
+  The returned context stores each selected discard assessment, including post-call
+  plans, and remains serializable and isolated per caller.
+
 Several surprising upstream behaviors are deliberately retained: dora-connector
 danger uses neighbors of the **indicator**; its ordered-list/set comparison only
 recognizes the first two aidayonken patterns; honitsu inference compares suit
@@ -100,17 +141,20 @@ the port preserves that order locally without retaining state between requests.
 Passing this corpus does **not** establish full move-for-move or playing-strength
 parity. In particular, further differential coverage and porting are needed for:
 
-- Fine tanki wait tie breaks and ambiguous winning-hand decomposition ordering.
-- Calls, kans, post-call plans and opening-strategy transitions across the full
-  upstream unit suite and realistic replay histories, including transitions that
-  depend on the reference's previously saved uke-ire rather than current visibility.
+- Calls, post-call plans and opening-strategy transitions across the full upstream
+  unit suite and realistic replay histories. Saved metrics now cover the tested kan
+  history cases and own-turn activation, but the full service history is not ported.
+- Broader kan and ambiguous-decomposition combinations beyond these synthetic cases,
+  including upstream cases that assert rather than return a decision.
 - Wider shanten/strategy combinations beyond the checked-in synthetic corpora.
 - Scoring differences between riichi-rust and MahjongRepository/mahjong that can
   affect close riichi/placement decisions.
 
-Caller-owned context retains the reference's selected opening strategy and intended
-post-call discard. A snapshot does not encode those past intentions, so omitting
-context recomputes them. Supply chronological public history and known safe types,
+Caller-owned context retains the reference's selected opening strategy, intended
+post-call discard and previous hand assessment (`handState`: shanten, waits and uke-ire).
+A snapshot does not encode those past decisions or their visibility, so omitting
+context reconstructs from current information. Supply chronological public history
+and known safe types,
 including temporary furiten safety, for the same defensive information as upstream.
 Optional physical `doraIndicatorTiles` distinguish a visible red indicator from
 another copy; type-only indicators cannot convey that distinction.

@@ -1,10 +1,11 @@
 // Compare all cases without stopping at the first policy difference.
 import { readFile } from 'node:fs/promises';
+import { isDeepStrictEqual } from 'node:util';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { decide } = require('../release/node');
 let failed = false;
-const paths = process.argv.length > 2 ? process.argv.slice(2) : ['tests/reference.json', 'tests/defence-reference.json', 'tests/shanten-reference.json'];
+const paths = process.argv.length > 2 ? process.argv.slice(2) : ['tests/reference.json', 'tests/defence-reference.json', 'tests/shanten-reference.json', 'tests/tenpai-reference.json', 'tests/kan-reference.json'];
 for (const path of paths) {
   const corpus = JSON.parse(await readFile(path, 'utf8'));
   const differences = [];
@@ -13,10 +14,17 @@ for (const path of paths) {
   for (const fixture of corpus.fixtures) {
     const result = decide(fixture.request);
     const expected = fixture.expected;
-    const actual = {tileType: Math.floor(result.action.tile / 4), riichi: result.action.riichi,
-      shanten: result.candidates[0]?.shanten, ukeire: result.candidates[0]?.ukeire};
-    if (Object.keys(actual).some((key) => actual[key] !== expected[key])) {
-      differences.push({name: fixture.name, expected: Object.fromEntries(Object.keys(actual).map((key) => [key, expected[key]])), actual});
+    if ('kan' in expected) {
+      if ((result.action.type === 'meld') !== expected.kan ||
+          expected.kan && !isDeepStrictEqual(result.action, expected.action)) {
+        differences.push({name: fixture.name, expected: expected.kan ? expected.action : 'decline kan', actual: result.action});
+      }
+    } else {
+      const actual = {tileType: Math.floor(result.action.tile / 4), riichi: result.action.riichi,
+        shanten: result.candidates[0]?.shanten, ukeire: result.candidates[0]?.ukeire};
+      if (Object.keys(actual).some((key) => actual[key] !== expected[key])) {
+        differences.push({name: fixture.name, expected: Object.fromEntries(Object.keys(actual).map((key) => [key, expected[key]])), actual});
+      }
     }
     for (const c of expected.candidates ?? []) {
       const candidate = result.candidates.find((x) => Math.floor(x.tile/4) === Math.floor(c.tile/4));

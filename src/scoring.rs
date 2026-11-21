@@ -52,6 +52,17 @@ pub fn cost(table: &TableState, hand: &[Tile], winning_type: u8, riichi: bool, t
   calc_riichi(input, &mut options, false).map_or(0, |r| if r.is_agari { r.ten } else { 0 })
 }
 
+/// Abstract value for a single wait, including dead waits used by tanki ranking.
+pub fn wait_value(table: &TableState, hand: &[Tile], wait: u8, riichi: bool, furiten: bool) -> u64 {
+  let tsumo = cost(table, hand, wait, riichi, true).max(0) as u64;
+  let ron = if furiten {
+    0
+  } else {
+    cost(table, hand, wait, riichi, false).max(0) as u64
+  };
+  (tsumo + 3 * ron) / 4
+}
+
 pub fn expected_value(
   table: &TableState,
   hand: &[Tile],

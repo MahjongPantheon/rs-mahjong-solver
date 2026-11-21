@@ -65,7 +65,14 @@ pub fn decide(request: &Request) -> Result<Decision, BotError> {
       .iter()
       .find(|a| matches!(a,Action::Meld{meld} if meld.kind==MeldKind::Ankan))
     {
-      if kan_worthwhile(table, action, &mut evaluator, &known, &threats) {
+      if kan_worthwhile(
+        table,
+        action,
+        &mut evaluator,
+        &known,
+        &threats,
+        request.context.hand_state.as_ref(),
+      ) {
         return Ok(finish(
           action.clone(),
           request.context.clone(),
@@ -100,7 +107,14 @@ pub fn decide(request: &Request) -> Result<Decision, BotError> {
   }
   for action in &request.legal_actions {
     if matches!(action,Action::Meld{meld} if matches!(meld.kind,MeldKind::Ankan|MeldKind::Daiminkan|MeldKind::Shominkan))
-      && kan_worthwhile(table, action, &mut evaluator, &known, &threats)
+      && kan_worthwhile(
+        table,
+        action,
+        &mut evaluator,
+        &known,
+        &threats,
+        request.context.hand_state.as_ref(),
+      )
     {
       return Ok(finish(
         action.clone(),
@@ -119,11 +133,27 @@ pub fn decide(request: &Request) -> Result<Decision, BotError> {
       .unwrap_or((8, 0));
     // Upstream activates an opening plan before replacing its saved shanten
     // with this draw's discard evaluation. Reconstruct that pre-draw hand.
-    let strategy_shanten = table.drawn_tile.map_or(min, |drawn| {
-      let previous: Vec<_> = table.hand.iter().copied().filter(|&t| t != drawn).collect();
-      evaluator.structure(table, &previous).0
-    });
-    let mut context = strategy::choose(table, &request.context, strategy_shanten, ukeire, None);
+    let strategy_shanten = request.context.hand_state.as_ref().map_or_else(
+      || {
+        table.drawn_tile.map_or(min, |drawn| {
+          let previous: Vec<_> = table.hand.iter().copied().filter(|&t| t != drawn).collect();
+          evaluator.structure(table, &previous).0
+        })
+      },
+      |state| state.shanten,
+    );
+    let saved_ukeire = request
+      .context
+      .hand_state
+      .as_ref()
+      .map_or(ukeire, |state| state.ukeire);
+    let mut context = strategy::choose(
+      table,
+      &request.context,
+      strategy_shanten,
+      saved_ukeire,
+      None,
+    );
     let mut choices = rank(
       table,
       raw,
@@ -149,6 +179,11 @@ pub fn decide(request: &Request) -> Result<Decision, BotError> {
       riichi: best.with_riichi,
     };
     context.planned_discard = None;
+    context.hand_state = Some(HandState {
+      shanten: best.shanten,
+      waits: best.waits.clone(),
+      ukeire: best.ukeire,
+    });
     let reason = if threats.is_empty() {
       "offensive_efficiency"
     } else if defence::acceptable(best, &threats) {
@@ -256,6 +291,11 @@ pub fn decide(request: &Request) -> Result<Decision, BotError> {
     }
     let mut context = base_context.clone();
     context.planned_discard = Some(best.tile);
+    context.hand_state = Some(HandState {
+      shanten: best.shanten,
+      waits: best.waits.clone(),
+      ukeire: best.ukeire,
+    });
     calls.push((action.clone(), context, ranked));
   }
   calls.sort_by_key(|(_, _, c)| {
@@ -380,23 +420,17 @@ fn rank(
         context.strategy,
         Some(Strategy::Honitsu | Strategy::Chinitsu)
       ));
-  let forced = force_strategy
-    && choices.iter().any(|x| {
-      !strategy::suitable(context, x.tile as usize / 4) && defence::acceptable(x, threats)
-    });
+  // DiscardOption marks exhausted honors before strategy filtering. Upstream
+  // honors that forced flag whenever a strategy is active, including closed hands.
+  let must_discard = |c: &DiscardCandidate| {
+    (context.strategy.is_some() && c.tile / 4 >= 27 && c.value == 0)
+      || (force_strategy && !strategy::suitable(context, c.tile as usize / 4))
+  };
+  let forced = choices
+    .iter()
+    .any(|c| must_discard(c) && defence::acceptable(c, threats));
   if min == 0 && !forced {
-    // Upstream uses value, furiten and danger before efficiency for tenpai.
-    // Keep the original descending-type traversal for exact ties.
-    choices.sort_by_key(|x| {
-      (
-        !defence::acceptable(x, threats),
-        x.shanten,
-        std::cmp::Reverse(x.expected_value),
-        x.furiten,
-        defence::weighted_danger(table, x, threats, known),
-        std::cmp::Reverse(x.ukeire),
-      )
-    });
+    rank_tenpai(table, &mut choices, threats, known);
     return choices;
   }
   if min == 1 && !forced {
@@ -454,7 +488,7 @@ fn rank(
     if forced {
       return (
         u8::from(!defence::acceptable(x, threats)),
-        u8::from(!unsuitable),
+        u8::from(!must_discard(x)),
         (0, defence::weighted_danger(table, x, threats, known)),
         x.shanten,
         0,
@@ -496,6 +530,168 @@ fn rank(
     )
   });
   choices
+}
+
+pub(crate) fn tanki_type(table: &TableState, c: &DiscardCandidate, known: &[u8; 34]) -> Option<u8> {
+  let &[wait] = c.waits.as_slice() else {
+    return None;
+  };
+  let hand: Vec<_> = table
+    .hand
+    .iter()
+    .copied()
+    .filter(|&t| t != c.tile)
+    .collect();
+  if !riichi::first_pattern(table, &hand, wait)
+    .iter()
+    .any(|s| s.len() == 2 && s.contains(&wait))
+  {
+    return None;
+  }
+  let t = wait as usize;
+  if t >= 27 {
+    return Some(if table.valued(table.seat, t) > 0 {
+      3
+    } else {
+      1
+    });
+  }
+  let protected = riichi::self_suji(table, t, Some(c.tile)) || riichi::self_kabe(known, t);
+  Some(match t % 9 {
+    0 | 8 => {
+      if protected {
+        4
+      } else {
+        6
+      }
+    }
+    1 | 7 => {
+      if protected {
+        7
+      } else {
+        9
+      }
+    }
+    2 | 6 => {
+      if protected {
+        10
+      } else {
+        12
+      }
+    }
+    _ => {
+      if protected {
+        13
+      } else {
+        15
+      }
+    }
+  })
+}
+
+fn rank_tenpai(
+  table: &TableState,
+  choices: &mut [DiscardCandidate],
+  threats: &[usize],
+  known: &[u8; 34],
+) {
+  // The caller in upstream first sorts by uke-ire, preserving descending tile
+  // order on ties. Subsequent stable sorts retain that traversal.
+  choices.sort_by_key(|c| {
+    (
+      !defence::acceptable(c, threats),
+      c.shanten,
+      std::cmp::Reverse(c.ukeire),
+    )
+  });
+  let mut eligible: Vec<_> = (0..choices.len())
+    .filter(|&i| choices[i].shanten == 0 && defence::acceptable(&choices[i], threats))
+    .collect();
+  let danger = |i: usize| defence::weighted_danger(table, &choices[i], threats, known);
+  eligible.sort_by_key(|&i| {
+    (
+      std::cmp::Reverse(choices[i].expected_value),
+      choices[i].furiten,
+      danger(i),
+    )
+  });
+  if eligible
+    .first()
+    .is_some_and(|&i| choices[i].expected_value == 0)
+  {
+    // Karaten and no-yaku formal tenpai still choose the safest discard.
+    // Restart from uke-ire traversal; the value sort must not introduce a furiten tie break.
+    eligible.sort_unstable();
+    eligible.sort_by_key(|&i| {
+      (
+        danger(i),
+        std::cmp::Reverse(choices[i].ukeire),
+        choices[i].value,
+      )
+    });
+  } else {
+    let kinds: Vec<_> = eligible
+      .iter()
+      .map(|&i| tanki_type(table, &choices[i], known))
+      .collect();
+    if !eligible.is_empty() && kinds.iter().all(Option::is_some) {
+      let mut kind = [0_u8; 34];
+      let mut costs = [0_u64; 34];
+      for (&i, k) in eligible.iter().zip(kinds) {
+        let c = &choices[i];
+        let t = c.tile as usize / 4;
+        kind[t] = k.unwrap();
+        let hand: Vec<_> = table
+          .hand
+          .iter()
+          .copied()
+          .filter(|&t| t != c.tile)
+          .collect();
+        costs[t] = scoring::wait_value(table, &hand, c.waits[0], c.with_riichi, c.furiten);
+      }
+      eligible.sort_by_key(|&i| {
+        (
+          std::cmp::Reverse(costs[choices[i].tile as usize / 4]),
+          danger(i),
+        )
+      });
+      eligible.retain(|&i| costs[choices[i].tile as usize / 4] != 0);
+      if eligible.iter().any(|&i| !choices[i].furiten) {
+        eligible.retain(|&i| !choices[i].furiten);
+      }
+      if let Some(&first) = eligible.first() {
+        let best_cost = costs[choices[first].tile as usize / 4];
+        eligible.retain(|&i| costs[choices[i].tile as usize / 4] == best_cost);
+      }
+      if eligible.len() >= 2 {
+        let first_ukeire = choices[eligible[0]].ukeire;
+        let second_ukeire = choices[eligible[1]].ukeire;
+        if first_ukeire == second_ukeire {
+          let priorities = if first_ukeire == 1 {
+            [0, 15, 14, 13, 12, 12, 9, 11, 11, 7, 10, 10, 5, 8, 8, 6]
+          } else {
+            [0, 15, 13, 12, 14, 14, 9, 11, 11, 7, 10, 10, 5, 8, 8, 6]
+          };
+          eligible.sort_by_key(|&i| {
+            (
+              std::cmp::Reverse(priorities[kind[choices[i].tile as usize / 4] as usize]),
+              danger(i),
+            )
+          });
+        } else if first_ukeire == second_ukeire + 1 {
+          let preferred = |i: usize| kind[choices[i].tile as usize / 4] <= 5;
+          if preferred(eligible[1]) && !preferred(eligible[0]) {
+            eligible.swap(0, 1);
+          }
+        }
+      }
+    }
+  }
+  let mut order = [usize::MAX; 34];
+  for (rank, &i) in eligible.iter().enumerate() {
+    order[choices[i].tile as usize / 4] = rank;
+  }
+  choices.sort_by_key(|c| order[c.tile as usize / 4]);
 }
 
 fn rank_one_shanten(
@@ -652,6 +848,7 @@ fn kan_worthwhile(
   evaluator: &mut Evaluator,
   known: &[u8; 34],
   threats: &[usize],
+  saved: Option<&HandState>,
 ) -> bool {
   let Action::Meld { meld } = action else {
     return false;
@@ -670,7 +867,9 @@ fn kan_worthwhile(
         .collect();
       let (s, w) = evaluator.waits(&hand, &tiles::counts(&table.all_own_tiles()), false);
       let n = w.iter().map(|&t| tiles::live(known, t as usize)).sum();
-      (s, n, w.len())
+      saved.map_or((s, n, w.len()), |state| {
+        (0, state.ukeire, state.waits.len())
+      })
     } else {
       let options = evaluator.candidates(table, &table.hand, known);
       let Some(best) = options
@@ -686,16 +885,24 @@ fn kan_worthwhile(
     let n = w.iter().map(|&t| tiles::live(known, t as usize)).sum();
     (s, n, w.len())
   };
+  let (gate_shanten, gate_ukeire, gate_wait_types) = saved
+    .map_or((before, wait_count, wait_types), |state| {
+      (state.shanten, state.ukeire, state.waits.len())
+    });
   if meld.kind == MeldKind::Daiminkan
-    && (!table.open() || before != 0 || wait_types < 2 || wait_count < 5 || !threats.is_empty())
+    && (!table.open()
+      || gate_shanten != 0
+      || gate_wait_types < 2
+      || gate_ukeire < 5
+      || !threats.is_empty())
   {
     return false;
   }
   if meld.kind == MeldKind::Shominkan
     && if threats.is_empty() {
-      before > 2 || (before == 2 && wait_count < 16)
+      before > 2 || (before == 2 && gate_ukeire < 16)
     } else {
-      before != 0 || wait_types < 2 || wait_count < 3
+      gate_shanten != 0 || gate_wait_types < 2 || gate_ukeire < 3
     }
   {
     return false;

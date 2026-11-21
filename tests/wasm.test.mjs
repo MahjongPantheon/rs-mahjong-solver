@@ -104,6 +104,51 @@ test('one-shanten corpus: 192 decisions and selected candidate forecasts match P
   assert.ok(fractional > 0, 'atodzuke half-wait and half-value penalties survive the WASM boundary');
 });
 
+test('tenpai corpus: tanki priorities, furiten, dead waits and decomposition choices match Python', async () => {
+  const corpus = JSON.parse(await readFile(new URL('./tenpai-reference.json', import.meta.url), 'utf8'));
+  for (const fixture of corpus.fixtures) {
+    const result = esm.decide(fixture.request);
+    assert.equal(result.action.type, 'discard', fixture.name);
+    assert.equal(Math.floor(result.action.tile / 4), fixture.expected.tileType, fixture.name);
+    assert.equal(result.action.riichi, fixture.expected.riichi, fixture.name);
+    assert.equal(result.candidates[0].shanten, fixture.expected.shanten, fixture.name);
+    assert.equal(result.candidates[0].ukeire, fixture.expected.ukeire, fixture.name);
+    for (const expected of fixture.expected.tenpai) {
+      const c = result.candidates.find((c) => Math.floor(c.tile / 4) === Math.floor(expected.tile / 4));
+      assert.equal(c.expectedValue, expected.expectedValue, `${fixture.name}: tile ${expected.tile} value`);
+      assert.equal(c.withRiichi, expected.withRiichi, `${fixture.name}: tile ${expected.tile} riichi`);
+      assert.equal(c.furiten, expected.furiten, `${fixture.name}: tile ${expected.tile} furiten`);
+    }
+  }
+});
+
+test('kan corpus: declarations honor saved hand metrics across intervening public discards', async () => {
+  const corpus = JSON.parse(await readFile(new URL('./kan-reference.json', import.meta.url), 'utf8'));
+  for (const fixture of corpus.fixtures) {
+    const result = esm.decide(fixture.request);
+    assert.equal(result.action.type === 'meld', fixture.expected.kan, fixture.name);
+    if (fixture.expected.kan) assert.deepEqual(result.action, fixture.expected.action, fixture.name);
+  }
+  const historical = corpus.fixtures.find((f) => f.name === 'kan-riichi-good-3');
+  const withoutMemory = structuredClone(historical.request);
+  delete withoutMemory.context.handState;
+  assert.equal(esm.decide(historical.request).action.type, 'discard');
+  assert.equal(esm.decide(withoutMemory).action.type, 'meld');
+});
+
+test('hand metrics cross object/JSON APIs and the Njord adapter without hidden state', () => {
+  const input = request();
+  const result = esm.decide(input);
+  const c = result.candidates[0];
+  assert.deepEqual(result.context.handState, {shanten: c.shanten, waits: c.waits, ukeire: c.ukeire});
+  const adapted = esm.fromNjord(snapshot(), {type:'egress_tileTaken',player:101,status:{takenTile:input.table.drawnTile}},
+    101, {context: result.context});
+  assert.deepEqual(adapted.context, result.context);
+  assert.deepEqual(JSON.parse(esm.decideJson(JSON.stringify(adapted))), esm.decide(adapted));
+  adapted.context.handState.waits = [34];
+  assert.throws(() => esm.decide(adapted), /saved hand state/);
+});
+
 test('bundler package executes its own WASM artifact with the same decision', () => {
   const child = spawnSync(process.execPath, ['--experimental-wasm-modules', '--input-type=module', '-e', `
     import { decide } from './release/bundler/index.js';

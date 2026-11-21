@@ -16,8 +16,10 @@ export interface TableState {
 }
 export type Action = { type: 'discard'; tile: Tile; riichi?: boolean } | { type: 'meld'; meld: Meld } | { type: 'ron' | 'tsumo' | 'abort' | 'pass' | 'confirm' };
 export type Strategy = 'tanyao' | 'yakuhai' | 'honitsu' | 'chinitsu' | 'formal_tenpai' | 'open_tenpai';
-/** Reset context at every new deal. The library retains no state. */
-export interface PolicyContext { strategy?: Strategy | null; suit?: number | null; plannedDiscard?: Tile | null }
+/** Previous discard assessment: waits are zero-based types; ukeire is live tile count. */
+export interface HandState { shanten: number; waits: number[]; ukeire: number }
+/** Pass returned context back per player; reset at every new deal. No internal state is retained. */
+export interface PolicyContext { handState?: HandState | null; strategy?: Strategy | null; suit?: number | null; plannedDiscard?: Tile | null }
 export interface Request { table: TableState; legalActions: Action[]; context?: PolicyContext; offeredTile?: Tile; offeredBy?: number }
 export interface DiscardCandidate { tile: Tile; shanten: number; waits: number[]; ukeire: number; secondUkeire: number; secondCost: number; averageSecondLevelWaits: number; averageSecondLevelCost: number; value: number; danger: [number,number,number,number]; dangerBorder: [number,number,number,number]; withRiichi: boolean; expectedValue: number; furiten: boolean }
 export interface Decision { action: Action; context: PolicyContext; reason: string; candidates: DiscardCandidate[] }
