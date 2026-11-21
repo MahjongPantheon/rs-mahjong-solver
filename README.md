@@ -111,10 +111,12 @@ matagi/aidayonken patterns, push/fold borders, and final-round placement rules.
 Exact move-for-move parity across the full upstream test suite is **not established**.
 See [docs/parity.md](docs/parity.md) for the tested corpus and remaining differences.
 The current oracle checks 684 exact discard decisions, 245 kan declaration decisions,
-3,119 danger estimates, 6,238 threat-cost estimates, 828 detailed one-shanten forecasts
-and 360 tenpai candidate assessments. Tanki priorities cover value, furiten, live waits,
-suji/kabe and decomposition order. Remaining gaps include wider call and strategy
-transitions, replay histories and calculator differences.
+272 exact call decisions with 174 follow-up discards, 3,119 danger estimates,
+6,238 threat-cost estimates, 828 detailed one-shanten forecasts and 360 tenpai
+candidate assessments. Tanki priorities cover value, furiten, live waits,
+suji/kabe and decomposition order. Calls cover same-shanten strategy improvements,
+yakuhai/atodzuke viability, kuikae, defense, placement and opening-plan selection.
+Further policy validation covers wider hand shapes and calculator differences.
 This is not a playing-strength benchmark.
 
 The reference's default abort on offered kyuushu kyuuhai is retained; kokushi is not an

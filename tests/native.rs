@@ -325,3 +325,68 @@ fn discard_returns_caller_owned_hand_metrics_and_validates_them() {
   r.context.hand_state.as_mut().unwrap().waits = vec![1, 1];
   assert!(decide(&r).is_err());
 }
+
+#[test]
+fn chi_pon_reference_decisions_and_post_call_plans() {
+  let corpus: serde_json::Value =
+    serde_json::from_str(include_str!("call-reference.json")).unwrap();
+  let mut post_calls = 0;
+  for fixture in corpus["fixtures"].as_array().unwrap() {
+    let request: Request = serde_json::from_value(fixture["request"].clone()).unwrap();
+    let result = decide(&request).unwrap();
+    let expected = &fixture["expected"];
+    let name = fixture["name"].as_str().unwrap();
+    assert_eq!(
+      serde_json::to_value(&result.action).unwrap(),
+      expected["action"],
+      "{name} action"
+    );
+    assert_eq!(
+      serde_json::to_value(result.context.strategy).unwrap(),
+      expected["strategy"],
+      "{name} strategy"
+    );
+    assert_eq!(
+      serde_json::to_value(result.context.suit).unwrap(),
+      expected["suit"],
+      "{name} suit"
+    );
+    assert_eq!(
+      serde_json::to_value(result.context.planned_discard).unwrap(),
+      expected["plannedDiscard"],
+      "{name} plan"
+    );
+    if let Some(candidate) = result.candidates.first() {
+      assert_eq!(
+        candidate.shanten as i64,
+        expected["shanten"].as_i64().unwrap(),
+        "{name} shanten"
+      );
+      assert_eq!(
+        candidate.ukeire as u64,
+        expected["ukeire"].as_u64().unwrap(),
+        "{name} ukeire"
+      );
+    }
+    if fixture.get("postCall").is_some() {
+      let mut post: Request = serde_json::from_value(fixture["postCall"].clone()).unwrap();
+      post.context = result.context;
+      let result = decide(&post).unwrap();
+      assert_eq!(
+        serde_json::to_value(&result.action).unwrap(),
+        expected["postCallAction"],
+        "{name} post-call action"
+      );
+      assert!(
+        post.legal_actions.contains(&result.action),
+        "{name} post-call legality"
+      );
+      assert!(
+        result.context.planned_discard.is_none(),
+        "{name} consumes plan"
+      );
+      post_calls += 1;
+    }
+  }
+  assert_eq!(post_calls, 174);
+}

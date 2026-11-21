@@ -193,135 +193,10 @@ pub fn decide(request: &Request) -> Result<Decision, BotError> {
     };
     return Ok(finish(action, context, reason, choices));
   }
-  let (before, _) = evaluator.structure(table, &table.hand);
-  let (_, waits) = evaluator.waits(&table.hand, &tiles::counts(&table.all_own_tiles()), false);
-  let ukeire = waits.iter().map(|&w| tiles::live(&known, w as usize)).sum();
-  let base_context = strategy::choose(
-    table,
-    &request.context,
-    before,
-    ukeire,
-    request.offered_tile,
-  );
-  let mut calls = Vec::new();
-  for action in &request.legal_actions {
-    let Action::Meld { meld } = action else {
-      continue;
-    };
-    if !matches!(meld.kind, MeldKind::Chi | MeldKind::Pon) || base_context.strategy.is_none() {
-      continue;
-    }
-    if !meld
-      .tiles
-      .iter()
-      .all(|t| strategy::suitable(&base_context, *t as usize / 4))
-    {
-      continue;
-    }
-    let next = apply_meld(table, meld);
-    let legal: Vec<_> = next
-      .hand
-      .iter()
-      .filter(|&&tile| !kuikae(meld, tile))
-      .map(|&tile| Action::Discard {
-        tile,
-        riichi: false,
-      })
-      .collect();
-    let raw = evaluator.candidates(&next, &next.hand, &known);
-    let ranked = rank(
-      &next,
-      raw,
-      &mut evaluator,
-      (&known, &threats),
-      &base_context,
-      &legal,
-      true,
-    );
-    let Some(best) = ranked.first() else {
-      continue;
-    };
-    if best.shanten >= before || !defence::acceptable(best, &threats) {
-      continue;
-    }
-    if !threats.is_empty()
-      && best.shanten > 0
-      && ranked
-        .iter()
-        .filter(|c| c.shanten == best.shanten && defence::acceptable(c, &threats))
-        .count()
-        < best.shanten as usize + 1
-    {
-      continue;
-    }
-    if base_context.strategy == Some(Strategy::OpenTenpai) {
-      if best.shanten != 0 || best.ukeire == 0 {
-        continue;
-      }
-      let cost = (best.expected_value / u64::from(best.ukeire)) as i32;
-      let enough = Placement::new(table).needed_with_west().max(1000);
-      let threshold = if table.step() <= 6 {
-        7700
-      } else if table.step() <= 12 {
-        if table.dealer() { 5800 } else { 3900 }
-      } else {
-        0
-      };
-      if cost
-        < threshold.min(
-          if Placement::new(table).rank == 3 && Placement::new(table).final_round() {
-            enough
-          } else {
-            32000
-          },
-        )
-      {
-        continue;
-      }
-    }
-    let needed = Placement::new(table).needed_with_west();
-    if !table.open()
-      && !table.dealer()
-      && needed > 1000
-      && best.shanten == 0
-      && best.ukeire > 0
-      && 2 * (best.expected_value / u64::from(best.ukeire)) < (needed as u64)
-    {
-      continue;
-    }
-    let mut context = base_context.clone();
-    context.planned_discard = Some(best.tile);
-    context.hand_state = Some(HandState {
-      shanten: best.shanten,
-      waits: best.waits.clone(),
-      ukeire: best.ukeire,
-    });
-    calls.push((action.clone(), context, ranked));
-  }
-  calls.sort_by_key(|(_, _, c)| {
-    (
-      c[0].shanten,
-      std::cmp::Reverse(c[0].ukeire),
-      std::cmp::Reverse(c[0].expected_value),
-    )
-  });
-  if let Some((action, context, candidates)) = calls.into_iter().next() {
-    return Ok(finish(
-      action,
-      context,
-      "open_strategy_improves_hand",
-      candidates,
-    ));
-  }
-  if request.legal_actions.contains(&Action::Pass) {
-    return Ok(finish(Action::Pass, base_context, "decline_call", vec![]));
-  }
-  Err(BotError(
-    "no supported legal action for this decision phase".into(),
-  ))
+  crate::calls::decide(request, &mut evaluator, &known, &threats)
 }
 
-fn rank(
+pub(crate) fn rank(
   table: &TableState,
   raw: Vec<DiscardCandidate>,
   evaluator: &mut Evaluator,
@@ -398,12 +273,32 @@ fn rank(
     }
   }
   defence::annotate(table, &mut choices, threats, known);
+  let mut excluded = Vec::new();
+  if table.open() && context.strategy == Some(Strategy::Yakuhai) {
+    let acceptable: Vec<_> = choices
+      .iter()
+      .filter(|c| defence::acceptable(c, threats))
+      .collect();
+    let allowed = strategy::yakuhai_discards(table, &acceptable);
+    let (keep, remove) = choices
+      .into_iter()
+      .partition(|c| !defence::acceptable(c, threats) || allowed[c.tile as usize / 4]);
+    choices = keep;
+    excluded = remove;
+  }
+
   let min_acceptable = choices
     .iter()
     .filter(|x| defence::acceptable(x, threats))
     .map(|x| x.shanten)
     .min();
   if min_acceptable.is_none_or(|s| s > min) {
+    // A simulated call must be declined when its next discard would fold,
+    // including when preserving the yaku removes all minimum-shanten choices.
+    if after_meld {
+      return vec![];
+    }
+    choices.extend(excluded);
     choices.sort_by_key(|x| {
       (
         defence::weighted_danger(table, x, threats, known),
@@ -431,10 +326,12 @@ fn rank(
     .any(|c| must_discard(c) && defence::acceptable(c, threats));
   if min == 0 && !forced {
     rank_tenpai(table, &mut choices, threats, known);
+    choices.extend(excluded);
     return choices;
   }
   if min == 1 && !forced {
-    rank_one_shanten(table, &mut choices, context, threats, known);
+    rank_one_shanten(table, &mut choices, threats, known);
+    choices.extend(excluded);
     return choices;
   }
   let best_second = choices
@@ -529,6 +426,7 @@ fn rank(
       ),
     )
   });
+  choices.extend(excluded);
   choices
 }
 
@@ -697,43 +595,12 @@ fn rank_tenpai(
 fn rank_one_shanten(
   table: &TableState,
   choices: &mut [DiscardCandidate],
-  context: &PolicyContext,
   threats: &[usize],
   known: &[u8; 34],
 ) {
   let mut eligible: Vec<_> = (0..choices.len())
     .filter(|&i| choices[i].shanten == 1 && defence::acceptable(&choices[i], threats))
     .collect();
-  if table.open() && context.strategy == Some(Strategy::Yakuhai) {
-    let closed = tiles::counts(&table.hand);
-    let pairs: Vec<_> = (27..34)
-      .filter(|&t| closed[t] == 2 && table.valued(table.seat, t) > 0)
-      .collect();
-    let pons: Vec<_> = (27..34)
-      .filter(|&t| closed[t] == 3 && table.valued(table.seat, t) > 0)
-      .collect();
-    let opened = table
-      .me()
-      .melds
-      .iter()
-      .filter(|m| m.kind == MeldKind::Pon && table.valued(table.seat, m.tiles[0] as usize / 4) > 0)
-      .count();
-    let protected = if pons.is_empty() && opened == 0 && pairs.len() == 1 {
-      Some(pairs[0])
-    } else if pons.len() == 1 && opened == 0 {
-      Some(pons[0])
-    } else {
-      None
-    };
-    let preferred: Vec<_> = eligible
-      .iter()
-      .copied()
-      .filter(|&i| protected != Some(choices[i].tile as usize / 4))
-      .collect();
-    if !preferred.is_empty() {
-      eligible = preferred;
-    }
-  }
   let best_ukeire = eligible
     .iter()
     .map(|&i| choices[i].ukeire)
@@ -809,7 +676,7 @@ fn simplified_danger(table: &TableState, tile: Tile, known: &[u8; 34]) -> i32 {
     }
 }
 
-fn apply_meld(table: &TableState, meld: &Meld) -> TableState {
+pub(crate) fn apply_meld(table: &TableState, meld: &Meld) -> TableState {
   let mut next = table.clone();
   next.hand.retain(|t| !meld.tiles.contains(t));
   if meld.kind == MeldKind::Shominkan {
@@ -827,7 +694,7 @@ fn apply_meld(table: &TableState, meld: &Meld) -> TableState {
   next
 }
 
-fn kuikae(meld: &Meld, tile: Tile) -> bool {
+pub(crate) fn kuikae(meld: &Meld, tile: Tile) -> bool {
   let Some(called) = meld.called_tile.map(|t| t / 4) else {
     return false;
   };

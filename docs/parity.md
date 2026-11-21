@@ -14,7 +14,8 @@ Runtime calculations reuse the pinned MahjongPantheon/riichi-rust dependency.
 | One-shanten offense, defense and opening plans | 192 | 192 |
 | Tenpai, tanki and decomposition choices | 196 | 196 |
 | Closed, open, added and riichi kans | 245 | 245 |
-| Total | 929 | 929 |
+| Chi/pon calls, opening strategies and post-call plans | 272 | 272 |
+| Total | 1,201 | 1,201 |
 
 The 256 defense cases in `tests/defence-reference.json` also verify **3,119 exact
 per-opponent tile-danger estimates**, **6,238 assumed hand-cost estimates** (with
@@ -52,6 +53,17 @@ discards since the preceding hand assessment. Retaining that assessment in calle
 assertions on otherwise allocated snapshots are recorded in `oracleErrors`; they
 provide no decision oracle and are excluded from the 245 comparisons.
 
+The call corpus (`tests/call-reference.json`, seed 20261126) checks **272 exact
+chi/pon/pass decisions**, physical meld copies, selected strategy/suit, planned
+discard, shanten and uke-ire. It combines adapted upstream regression shapes and
+48 structured hands at four game stages, with closed and retained open plans,
+riichi threats, dora, dealers and South 4 placement. Generation requires physically
+legal chi/pon alternatives; it does not filter cases by agreement with the Rust port.
+The first 244 cases exposed 47 differences. After porting and expanding the corpus,
+all 272 decisions match. Tests additionally execute **174 post-call snapshots** with
+the returned context and verify the exact legal discard and consumption of its plan.
+WASM tests also verify seat rotation and independence from legal-alternative order.
+
 The first defense comparison matched 122/128 decisions and 1,696/2,026 danger
 estimates. The defense port now matches all of those cases, plus the open-hand cases.
 
@@ -70,6 +82,7 @@ python scripts/generate_defence_reference.py ../tenhou-python-bot tests/defence-
 python scripts/generate_shanten_reference.py ../tenhou-python-bot tests/shanten-reference.json
 python scripts/generate_tenpai_reference.py ../tenhou-python-bot tests/tenpai-reference.json
 python scripts/generate_kan_reference.py ../tenhou-python-bot tests/kan-reference.json
+python scripts/generate_call_reference.py ../tenhou-python-bot tests/call-reference.json
 ./build.sh
 node scripts/compare_reference.mjs
 ```
@@ -126,6 +139,26 @@ are not required by builds, tests using checked-in fixtures, or runtime calls.
   The returned context stores each selected discard assessment, including post-call
   plans, and remains serializable and isolated per caller.
 
+## Call and opening-strategy behavior ported
+
+- Evaluate each prospective open hand before checking kuikae and unsuitable-tile
+  requirements. Order calls by shanten, uke-ire and discard valuation, then validate
+  the best call, matching the reference's selection stages and physical-copy ties.
+- Allow same-shanten calls when the strategy forces an unsuitable discard, a
+  honitsu honor pon or a required yakuhai pair. Closed tanyao still requires at
+  least 30% uke-ire improvement when shanten stays unchanged.
+- Enforce strategy shanten limits, yakuhai atodzuke prerequisites, live yaku routes,
+  threat restrictions and comeback value for tenpai/one-shanten/weaker hands.
+  Yakuhai discard filtering applies across shanten levels and declines simulated
+  calls that would have to fold after preserving the yaku.
+- Honitsu shape checks include the offered tile; chinitsu shape checks use the
+  existing hand. Common open-tenpai activation requires the offered tile to bring
+  the hand to regular tenpai, and applies its value thresholds only when opening.
+- Match two upstream simulation quirks locally: newly melded concealed copies leave
+  closed-hand visibility before entering the public revealed counter; the
+  acceptable-path helper has no success return, declining ordinary non-tenpai calls
+  under threat. Neither behavior changes the caller's actual table snapshot.
+
 Several surprising upstream behaviors are deliberately retained: dora-connector
 danger uses neighbors of the **indicator**; its ordered-list/set comparison only
 recognizes the first two aidayonken patterns; honitsu inference compares suit
@@ -141,9 +174,8 @@ the port preserves that order locally without retaining state between requests.
 Passing this corpus does **not** establish full move-for-move or playing-strength
 parity. In particular, further differential coverage and porting are needed for:
 
-- Calls, post-call plans and opening-strategy transitions across the full upstream
-  unit suite and realistic replay histories. Saved metrics now cover the tested kan
-  history cases and own-turn activation, but the full service history is not ported.
+- Further call and opening-strategy combinations across the wider upstream unit
+  suite, beyond the snapshot cases already checked here.
 - Broader kan and ambiguous-decomposition combinations beyond these synthetic cases,
   including upstream cases that assert rather than return a decision.
 - Wider shanten/strategy combinations beyond the checked-in synthetic corpora.
@@ -153,11 +185,11 @@ parity. In particular, further differential coverage and porting are needed for:
 Caller-owned context retains the reference's selected opening strategy, intended
 post-call discard and previous hand assessment (`handState`: shanten, waits and uke-ire).
 A snapshot does not encode those past decisions or their visibility, so omitting
-context reconstructs from current information. Supply chronological public history
-and known safe types,
-including temporary furiten safety, for the same defensive information as upstream.
+context reconstructs from current information. Existing river and known-safe-type
+fields, including temporary furiten safety, determine the available defensive information.
 Optional physical `doraIndicatorTiles` distinguish a visible red indicator from
 another copy; type-only indicators cannot convey that distinction.
 
-The engine supplies legal alternatives. This library does not port Tenhou networking,
-game services, logging/statistics services or the replay client.
+The engine supplies legal alternatives. Full-history ingestion, replay support,
+Tenhou networking and logging/statistics services are outside the requested scope;
+they are not remaining library features.

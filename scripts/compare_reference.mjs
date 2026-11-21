@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { decide } = require('../release/node');
 let failed = false;
-const paths = process.argv.length > 2 ? process.argv.slice(2) : ['tests/reference.json', 'tests/defence-reference.json', 'tests/shanten-reference.json', 'tests/tenpai-reference.json', 'tests/kan-reference.json'];
+const paths = process.argv.length > 2 ? process.argv.slice(2) : ['tests/reference.json', 'tests/defence-reference.json', 'tests/shanten-reference.json', 'tests/tenpai-reference.json', 'tests/kan-reference.json', 'tests/call-reference.json'];
 for (const path of paths) {
   const corpus = JSON.parse(await readFile(path, 'utf8'));
   const differences = [];
@@ -14,7 +14,16 @@ for (const path of paths) {
   for (const fixture of corpus.fixtures) {
     const result = decide(fixture.request);
     const expected = fixture.expected;
-    if ('kan' in expected) {
+    if ('action' in expected && !('kan' in expected)) {
+      const actual = {action:result.action, strategy:result.context.strategy, suit:result.context.suit,
+        plannedDiscard:result.context.plannedDiscard, shanten:result.candidates[0]?.shanten ?? null,
+        ukeire:result.candidates[0]?.ukeire ?? null};
+      const target = Object.fromEntries(Object.keys(actual).map((key) => [key, expected[key]]));
+      const postAction = fixture.postCall ? decide({...fixture.postCall, context:result.context}).action : undefined;
+      if (!isDeepStrictEqual(actual, target) || !isDeepStrictEqual(postAction, expected.postCallAction)) {
+        differences.push({name:fixture.name, expected:target, actual, postAction});
+      }
+    } else if ('kan' in expected) {
       if ((result.action.type === 'meld') !== expected.kan ||
           expected.kan && !isDeepStrictEqual(result.action, expected.action)) {
         differences.push({name: fixture.name, expected: expected.kan ? expected.action : 'decline kan', actual: result.action});

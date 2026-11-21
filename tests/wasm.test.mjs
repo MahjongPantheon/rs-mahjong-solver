@@ -149,6 +149,65 @@ test('hand metrics cross object/JSON APIs and the Njord adapter without hidden s
   assert.throws(() => esm.decide(adapted), /saved hand state/);
 });
 
+const callCorpus = JSON.parse(await readFile(new URL('./call-reference.json', import.meta.url), 'utf8'));
+
+test('call corpus: exact chi/pon choices, opening strategies and 174 legal follow-up discards', () => {
+  let postCalls = 0;
+  for (const fixture of callCorpus.fixtures) {
+    const result = esm.decide(fixture.request);
+    const expected = fixture.expected;
+    assert.deepEqual(result.action, expected.action, `${fixture.name}: action`);
+    assert.equal(result.context.strategy, expected.strategy, `${fixture.name}: strategy`);
+    assert.equal(result.context.suit, expected.suit, `${fixture.name}: suit`);
+    assert.equal(result.context.plannedDiscard, expected.plannedDiscard, `${fixture.name}: plan`);
+    if (result.candidates.length) {
+      assert.equal(result.candidates[0].shanten, expected.shanten, `${fixture.name}: shanten`);
+      assert.equal(result.candidates[0].ukeire, expected.ukeire, `${fixture.name}: ukeire`);
+    }
+    if (fixture.postCall) {
+      const post = {...fixture.postCall, context:result.context};
+      const postResult = esm.decide(post);
+      assert.deepEqual(postResult.action, expected.postCallAction, `${fixture.name}: post-call action`);
+      assert.ok(post.legalActions.some((a) => JSON.stringify(a) === JSON.stringify(postResult.action)), fixture.name);
+      assert.equal(postResult.context.plannedDiscard, null, `${fixture.name}: consumes plan`);
+      postCalls++;
+    }
+  }
+  assert.equal(postCalls, 174);
+});
+
+test('call decisions preserve seat rotation and ignore the order of legal alternatives', () => {
+  for (const name of ['call-tanyao-same-3', 'call-chinitsu-same-3', 'call-honitsu-honor-pair-3',
+    'call-yakuhai-atodzuke-good-13', 'call-sanshoku-3', 'call-structured-11-8']) {
+    const fixture = callCorpus.fixtures.find((f) => f.name === name);
+    assert.ok(fixture, name);
+    const original = fixture.request;
+    const expected = esm.decide(original);
+    const reversed = structuredClone(original);
+    reversed.legalActions.reverse();
+    assert.deepEqual(esm.decide(reversed), expected, `${name}: legal order`);
+    for (const rotation of [1, 2, 3]) {
+      const rotated = structuredClone(original);
+      rotated.table.seat = rotation;
+      rotated.table.dealer = (original.table.dealer + rotation) % 4;
+      rotated.offeredBy = (original.offeredBy + rotation) % 4;
+      rotated.table.players = Array.from({length:4}, (_, seat) => structuredClone(original.table.players[(seat + 4 - rotation) % 4]));
+      for (const player of rotated.table.players) for (const meld of player.melds ?? []) {
+        if (meld.from !== undefined) meld.from = (meld.from + rotation) % 4;
+      }
+      for (const action of rotated.legalActions) if (action.meld?.from !== undefined) {
+        action.meld.from = (action.meld.from + rotation) % 4;
+      }
+      const action = structuredClone(expected.action);
+      if (action.meld?.from !== undefined) action.meld.from = (action.meld.from + rotation) % 4;
+      const result = esm.decide(rotated);
+      assert.deepEqual(result.action, action, `${name}: rotation ${rotation}`);
+      assert.equal(result.context.plannedDiscard, expected.context.plannedDiscard, name);
+      assert.equal(result.context.strategy, expected.context.strategy, name);
+    }
+  }
+});
+
 test('bundler package executes its own WASM artifact with the same decision', () => {
   const child = spawnSync(process.execPath, ['--experimental-wasm-modules', '--input-type=module', '-e', `
     import { decide } from './release/bundler/index.js';
