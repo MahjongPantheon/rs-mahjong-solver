@@ -1,9 +1,14 @@
 # rs-mahjong-bot
 
 Rust riichi mahjong decision library, with Node.js CommonJS/ESM and bundler WebAssembly packages.
-The engine supplies a player-visible table snapshot and its legal action alternatives;
+The caller supplies a player-visible table snapshot and its legal action alternatives;
 `decide` returns one of those actions. There is no connection, service process, random
 generator, persistent cache, Python interpreter, or hidden opponent hand in the decision API.
+
+The public API uses common riichi mahjong terms and is independent of any game server.
+Each integration owns conversion between its engine's snapshots, requests and reactions
+and the library's `Request`/`Decision` schema. Engine-specific adapters and interfaces
+belong in the consuming application.
 
 The policy is being ported from MahjongRepository/tenhou-python-bot's default configuration
 at commit `112b08faab08ee862813de06cb5acc5db1c4feb0`. Hand scoring and the combined shanten
@@ -32,19 +37,21 @@ by the build script. No npm dependencies are needed for packaging or wrapper tes
 ## Node.js
 
 ```js
-import { decide, fromNjord, toNjordReaction } from './release/node/index.mjs';
+import { readFile } from 'node:fs/promises';
+import { decide } from './release/node/index.mjs';
 // CommonJS: const { decide } = require('./release/node/index.cjs');
 
-const request = fromNjord(snapshot, pendingRequest, playerId, { context });
+const request = JSON.parse(await readFile('./examples/request.json', 'utf8'));
 const result = decide(request); // synchronous; throws Error for invalid snapshots
-context = result.context;      // caller owns this, separately for each bot and each round
-const reaction = toNjordReaction(result, playerId, snapshot.players);
+console.log(result.action);    // one of request.legalActions
+request.context = result.context; // retain per bot; use with its next table snapshot
 ```
 
-The adapter is an integration example, not a change to Njord. Use an authoritative
-snapshot **after** the draw or accepted meld and before answering its request. Validate
-and send the returned reaction through the normal engine request window. Do not replace
-the engine's win/kan/call legality checks with the bot's policy. `candidates` contains
+Node and bundler packages export `decide` and `decideJson`. Supply an authoritative
+snapshot **after** the draw or accepted meld and before answering the engine's request.
+Translate `result.action` into the engine's reaction format and submit it through the
+normal request window. The engine remains responsible for win/kan/call legality.
+`candidates` contains
 shanten, live uke-ire, second-level evaluation, value, danger and danger borders for
 diagnostics; the first candidate is the selected discard when the action is a discard.
 `averageSecondLevelWaits` and `averageSecondLevelCost` expose the one-shanten
@@ -73,14 +80,29 @@ The native library does not depend on wasm-bindgen unless the `wasm` feature is 
   the same order, allowing exact visible red-dora accounting. Types remain required.
 - `players` is a fixed four-seat array, indexed by `seat`, not a player-ID map.
 - `dealer` is a fixed seat index. `roundIndex=0` is East 1, `7` is South 4.
-- Red fives default to Tenhou's physical IDs `16,52,88`. The Njord adapter explicitly
-  supplies Pantheon's IDs `19,55,91`. Njord's `indicators` field actually contains
-  one-based **dora values** (`getIndicators()` already advances the indicator); the
-  adapter reverses that cycle to recover the zero-based public indicator types.
+- Tile types `0..8`, `9..17`, `18..26` are characters, circles and bamboo; `27..30`
+  are East/South/West/North, and `31..33` are white/green/red dragons. Each type has
+  four physical copies: `type * 4` through `type * 4 + 3`.
+- Red fives default to physical IDs `16,52,88`. Set `table.rules.redFives` explicitly
+  when the engine uses different red copies, or `[]` when red fives are disabled.
+  Convert dora values to the actual preceding indicator types before constructing
+  `doraIndicators`; it contains indicators, not the tiles that receive the bonus.
 - Public observations count each physical tile once, even if a called tile remains in
   river history. Indicators are also subtracted from live uke-ire by tile type.
 - A discard decision requires `14 - 3*melds` concealed tiles; reactions require
   `13 - 3*melds`. The engine provides all permitted physical choices, including red variants.
+- `Meld.from` and `offeredBy` are fixed seat indexes, not external player IDs.
+- `offeredTile` stays outside the concealed hand when evaluating a reaction.
+
+## Per-player policy options
+
+`table.policy` accepts `defenceEnabled` (default true), `tenpaiDangerAdjustment`,
+`oneShantenDangerAdjustment`, and `twoShantenDangerAdjustment` (integers -12..12,
+default zero). These port Python's `FEATURE_DEFENCE_ENABLED` and the three
+`TUNE_DANGER_BORDER_*` settings. Each positive step allows a higher danger border;
+negative steps fold earlier. `lookahead: 1` skips second-draw forecasting for a faster
+policy; the default `2` preserves the reference policy. The caller owns response
+delays and policy options separately for each player.
 
 The original bot retains its opening strategy, planned post-call discard and last hand
 assessment. Pass `result.context` back in the next request and reset it at every deal.
@@ -91,14 +113,13 @@ players reveal more tiles. Without context, the library reconstructs from the cu
 snapshot, which can differ from the reference's historical assessment.
 All computation caches are local to one call; identical requests give identical results.
 
-For faithful defense, supply chronological public discards (`turn`, `tsumogiri`, `riichi`),
-riichi announcement turns, ippatsu and known safe tile types. Njord's current snapshot
-does not include all of that history. The adapter accepts `options.publicPlayers` to
-enrich it from public engine events; it never infers missing opponents' hands. Without
-that enrichment, post-riichi safety and discard-pattern analysis have less information.
-Include temporary furiten safety in `safeTileTypes`. The adapter also accepts
-`options.doraIndicatorTiles` when physical indicators are available; type-only values
-cannot reveal whether an indicator is a red five.
+For faithful defense, populate `table.players` with chronological public discards
+(`turn`, `tsumogiri`, `riichi`), riichi announcement turns, ippatsu and known safe tile
+types. Include temporary furiten safety in `safeTileTypes`. Incomplete public history
+reduces the information available for post-riichi safety and discard-pattern analysis.
+Supply `table.doraIndicatorTiles` when physical indicators are available; type-only
+values cannot reveal whether an indicator is a red five. Each integration is responsible
+for collecting this public history without exposing concealed opponent tiles.
 
 ## Policy and fidelity
 

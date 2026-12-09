@@ -93,7 +93,43 @@ impl Default for Rules {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PolicySettings {
+  #[serde(default = "yes")]
+  pub defence_enabled: bool,
+  #[serde(default)]
+  pub tenpai_danger_adjustment: i8,
+  #[serde(default)]
+  pub one_shanten_danger_adjustment: i8,
+  #[serde(default)]
+  pub two_shanten_danger_adjustment: i8,
+  #[serde(default = "normal_lookahead")]
+  pub lookahead: u8,
+}
+fn normal_lookahead() -> u8 {
+  2
+}
+impl Default for PolicySettings {
+  fn default() -> Self {
+    Self {
+      defence_enabled: true,
+      tenpai_danger_adjustment: 0,
+      one_shanten_danger_adjustment: 0,
+      two_shanten_danger_adjustment: 0,
+      lookahead: 2,
+    }
+  }
+}
+impl PolicySettings {
+  fn is_default(&self) -> bool {
+    self == &Self::default()
+  }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TableState {
+  #[serde(default, skip_serializing_if = "PolicySettings::is_default")]
+  pub policy: PolicySettings,
   pub seat: u8,
   pub dealer: u8,
   pub round_index: u8,

@@ -158,6 +158,10 @@ impl Evaluator {
     option.second_cost = 0.0;
     option.average_second_level_waits = 0.0;
     option.average_second_level_cost = 0;
+    // Fast policy keeps first-draw ukeire/value but does not forecast a second draw.
+    if table.policy.lookahead == 1 {
+      return;
+    }
     let mut future = table.clone();
     future.hand.retain(|&t| t != option.tile);
     future.players[table.seat as usize].discards.push(Discard {

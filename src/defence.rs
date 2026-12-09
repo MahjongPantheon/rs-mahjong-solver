@@ -3,6 +3,9 @@ use crate::{enemy_yaku::Analysis, model::*, placement::Placement, scoring, tiles
 pub const IGNORE: u16 = u16::MAX;
 
 pub fn threats(table: &TableState) -> Vec<usize> {
+  if !table.policy.defence_enabled {
+    return vec![];
+  }
   let known = tiles::known(table);
   (1..4)
     .map(|offset| (table.seat as usize + offset) % 4)
@@ -568,7 +571,13 @@ pub fn annotate(
       if option.shanten != 0 && min == 0 {
         border = tune(border, -2);
       }
-      border = tune(border, placement.danger_modifier());
+      let configured = match option.shanten {
+        0 => table.policy.tenpai_danger_adjustment,
+        1 => table.policy.one_shanten_danger_adjustment,
+        2 => table.policy.two_shanten_danger_adjustment,
+        _ => 0,
+      };
+      border = tune(border, placement.danger_modifier() + configured);
       if option.shanten == 0 && table.step() > 15 || option.shanten == 1 && table.step() > 12 {
         border = tune(border, -2);
       } else if (option.shanten == 0 && table.step() > 12

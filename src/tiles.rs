@@ -96,6 +96,17 @@ pub fn valuation(table: &TableState, tile: Tile, tanyao: bool) -> u32 {
 pub fn validate(request: &Request) -> Result<(), BotError> {
   let table = &request.table;
   let err = |s: &str| Err(BotError(s.to_owned()));
+  if !(1..=2).contains(&table.policy.lookahead)
+    || [
+      table.policy.tenpai_danger_adjustment,
+      table.policy.one_shanten_danger_adjustment,
+      table.policy.two_shanten_danger_adjustment,
+    ]
+    .iter()
+    .any(|value| !(-12..=12).contains(value))
+  {
+    return err("invalid policy: lookahead must be 1 or 2 and danger adjustments -12..12");
+  }
   if table.seat > 3 || table.dealer > 3 || table.round_index > 15 {
     return err("invalid seat, dealer, or roundIndex");
   }

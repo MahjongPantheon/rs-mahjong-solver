@@ -13,10 +13,24 @@ const defenceCorpus = JSON.parse(await readFile(new URL('./defence-reference.jso
 const shantenCorpus = JSON.parse(await readFile(new URL('./shanten-reference.json', import.meta.url), 'utf8'));
 const request = () => structuredClone(corpus.fixtures[0].request);
 
+test('per-player policy options cross object and JSON APIs without shared state', () => {
+  const policy = { defenceEnabled: false, lookahead: 1, tenpaiDangerAdjustment: 1 };
+  const input = request();
+  input.table.policy = policy;
+  const before = structuredClone(input);
+  const decision = esm.decide(input);
+  assert.deepEqual(JSON.parse(esm.decideJson(JSON.stringify(input))), decision);
+  assert.deepEqual(input, before);
+  assert.equal(request().table.policy, undefined);
+  assert.throws(() => esm.decide({...input,table:{...input.table,policy:{lookahead:3}}}), /invalid policy/);
+});
+
 test('CommonJS, ESM, and JSON APIs execute the real WASM binary identically', () => {
   const input = request();
   const before = structuredClone(input);
   const expected = esm.decide(input);
+  assert.deepEqual(Object.keys(cjs).sort(), ['decide', 'decideJson']);
+  assert.deepEqual(Object.keys(esm).sort(), ['decide', 'decideJson', 'default']);
   assert.deepEqual(cjs.decide(input), expected);
   assert.deepEqual(JSON.parse(esm.decideJson(JSON.stringify(input))), expected);
   assert.deepEqual(input, before);
@@ -136,14 +150,12 @@ test('kan corpus: declarations honor saved hand metrics across intervening publi
   assert.equal(esm.decide(withoutMemory).action.type, 'meld');
 });
 
-test('hand metrics cross object/JSON APIs and the Njord adapter without hidden state', () => {
+test('hand metrics cross object and JSON APIs without hidden state', () => {
   const input = request();
   const result = esm.decide(input);
   const c = result.candidates[0];
   assert.deepEqual(result.context.handState, {shanten: c.shanten, waits: c.waits, ukeire: c.ukeire});
-  const adapted = esm.fromNjord(snapshot(), {type:'egress_tileTaken',player:101,status:{takenTile:input.table.drawnTile}},
-    101, {context: result.context});
-  assert.deepEqual(adapted.context, result.context);
+  const adapted = { ...input, context: result.context };
   assert.deepEqual(JSON.parse(esm.decideJson(JSON.stringify(adapted))), esm.decide(adapted));
   adapted.context.handState.waits = [34];
   assert.throws(() => esm.decide(adapted), /saved hand state/);
@@ -258,13 +270,15 @@ test('riichi corpus: hypothetical discard visibility, partial walls and existing
 
 test('bundler package executes its own WASM artifact with the same decision', () => {
   const child = spawnSync(process.execPath, ['--experimental-wasm-modules', '--input-type=module', '-e', `
-    import { decide } from './release/bundler/index.js';
+    import * as api from './release/bundler/index.js';
     import fs from 'node:fs';
     const input = JSON.parse(fs.readFileSync(0,'utf8'));
-    console.log(JSON.stringify(decide(input)));
+    console.log(JSON.stringify({ exports: Object.keys(api).sort(), decision: api.decide(input) }));
   `], { cwd: fileURLToPath(new URL('..',import.meta.url)), input: JSON.stringify(request()), encoding: 'utf8' });
   assert.equal(child.status, 0, child.stderr);
-  assert.deepEqual(JSON.parse(child.stdout), esm.decide(request()));
+  const result = JSON.parse(child.stdout);
+  assert.deepEqual(result.exports, ['decide', 'decideJson']);
+  assert.deepEqual(result.decision, esm.decide(request()));
 });
 
 test('WASM boundary reports invalid state as Error and remains usable afterward', () => {
@@ -274,71 +288,4 @@ test('WASM boundary reports invalid state as Error and remains usable afterward'
   invalid.table.hand[0] = 255;
   assert.throws(() => esm.decide(invalid), /physical tiles/);
   assert.doesNotThrow(() => esm.decide(request()));
-});
-
-function snapshot() {
-  const r = request();
-  const ids = [101, 205, 309, 413];
-  return {
-    players: ids, hand: [...r.table.hand], drawnTile: { player: 101, tile: r.table.drawnTile },
-    currentRound: 0, honbaCount: 0, riichiCount: 0, tilesRemaining: 60,
-    scores: Object.fromEntries(ids.map((id) => [id, 25000])),
-    discards: {}, melds: {}, riichi: {}, indicators: r.table.doraIndicators.map((i) => (i < 27 ? Math.floor(i/9)*9+(i%9+1)%9 : i < 31 ? 27+(i-27+1)%4 : 31+(i-31+1)%3) + 1),
-  };
-}
-
-test('Njord adapter maps physical IDs, value-only indicators, red fives and reactions', () => {
-  const data = snapshot();
-  const input = esm.fromNjord(data, { type: 'egress_tileTaken', player: 101, status: { takenTile: data.drawnTile.tile } }, 101);
-  assert.deepEqual(input.table.rules.redFives, [19,55,91]);
-  assert.deepEqual(input.table.doraIndicators, request().table.doraIndicators);
-  const enriched = esm.fromNjord({ ...data, indicators: [6] },
-    { type: 'egress_tileTaken', player: 101, status: { takenTile: data.drawnTile.tile } },
-    101, { doraIndicatorTiles: [19] });
-  assert.deepEqual(enriched.table.doraIndicatorTiles, [19]);
-  assert.doesNotThrow(() => esm.decide(enriched));
-  data.indicators = [1,10,19,28,32];
-  assert.deepEqual(esm.fromNjord(data, { type: 'egress_tileTaken', player:101, status:{takenTile:data.drawnTile.tile} },101).table.doraIndicators,[8,17,26,30,33]);
-  const result = esm.decide(input);
-  assert.deepEqual(esm.toNjordReaction(result, 101, data.players), { type: 'discardTile', player: 101, tile: result.action.tile, riichi: result.action.riichi });
-  assert.throws(() => esm.fromNjord(data, { type: 'egress_tileTaken', player: 205 }, 101), /not addressed/);
-});
-
-test('Njord adapter preserves explicit chi/pon/red variants and source identity', () => {
-  const data = snapshot();
-  data.hand = [0,4,8,12,16,20,24,28,32,36,40,44,48];
-  delete data.drawnTile;
-  data.indicators = [];
-  data.discards = { 413: [52] };
-  const input = esm.fromNjord(data, { type: 'egress_tileDiscarded', player: 413, status: { discardedTile: 52, canChi: [[44,48]], canPon: false } }, 101);
-  const offered = input.legalActions.find((a) => a.type === 'meld');
-  assert.deepEqual(offered.meld, { kind: 'chi', tiles: [44,48,52], calledTile: 52, from: 3 });
-  const reaction = esm.toNjordReaction({ action: offered }, 101, data.players);
-  assert.equal(reaction.meld.takenFrom, 413);
-  assert.throws(() => esm.toNjordReaction({ action: offered }, 101), /Player IDs/);
-});
-
-test('Njord kan requests use status.player and tuple-shaped shominkan choices', () => {
-  const data = snapshot();
-  data.hand = [0,4,8,12,16,20,24,28,32,36,43];
-  data.drawnTile = { player: 101, tile: 43 };
-  data.indicators = [];
-  data.melds = { 101: [{ type: 'pon', tileIds: [40,41,42], takenId: 42, takenFrom: 205 }] };
-  const input = esm.fromNjord(data, { type: 'egress_tileTaken', player: 101, status: { takenTile: 43, canShominkan: [[[40,41,42],43]] } }, 101);
-  assert.deepEqual(input.legalActions.find((a) => a.type === 'meld').meld.tiles, [40,41,42,43]);
-  const other = snapshot(); other.hand.pop(); delete other.drawnTile; other.indicators = [];
-  const kan = esm.fromNjord(other, { type: 'egress_shominkanDeclared', status: { player: 205, canRon: true, meld: { type: 'shominkan', tileIds: [120,121,122,123], takenId: 120, takenFrom: 309 } } }, 101);
-  assert.equal(kan.offeredBy, 1);
-  assert.equal(kan.offeredTile, 123);
-  assert.deepEqual(esm.toNjordReaction({ action: { type: 'abort' } }, 101), { type: 'declareKyushukyuhai', player: 101 });
-});
-
-test('Njord post-call adapter excludes same-tile and swap-call kuikae discards', () => {
-  const data=snapshot();
-  data.hand=[1,12,16,20,24,28,32,36,40,44,48];
-  data.melds={101:[{type:'chi',tileIds:[0,4,8],takenId:0,takenFrom:413}]};
-  data.indicators=[];delete data.drawnTile;
-  const input=esm.fromNjord(data,{type:'meldDeclared',player:101,meld:data.melds[101][0]},101);
-  assert.equal(input.legalActions.some((a)=>a.type==='discard'&&(a.tile===1||a.tile===12)),false);
-  assert.ok(input.legalActions.some((a)=>a.type==='discard'&&a.tile===16));
 });

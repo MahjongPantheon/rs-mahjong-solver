@@ -1,5 +1,15 @@
 use crate::{defence, efficiency::Evaluator, placement::Placement, scoring, tiles, *};
 
+#[test]
+fn defence_flag_suppresses_threat_policy_without_changing_public_state() {
+  let mut t = table();
+  t.players[1].riichi = true;
+  assert!(!defence::threats(&t).is_empty());
+  t.policy.defence_enabled = false;
+  assert!(defence::threats(&t).is_empty());
+  assert!(t.players[1].riichi);
+}
+
 fn table() -> TableState {
   let data: serde_json::Value =
     serde_json::from_str(include_str!("../tests/reference.json")).unwrap();

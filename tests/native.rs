@@ -28,6 +28,7 @@ fn request(text: &str) -> Request {
   let hand = tiles(text);
   Request {
     table: TableState {
+      policy: PolicySettings::default(),
       seat: 0,
       dealer: 1,
       round_index: 0,
@@ -513,4 +514,67 @@ fn riichi_checks_use_hypothetical_discard_visibility() {
     }
   }
   assert_eq!(flags, 432);
+}
+
+#[test]
+fn fast_lookahead_skips_second_draws_and_rejects_invalid_policy() {
+  let corpus: serde_json::Value =
+    serde_json::from_str(include_str!("shanten-reference.json")).unwrap();
+  let mut input: Request =
+    serde_json::from_value(corpus["fixtures"][0]["request"].clone()).unwrap();
+  let normal = decide(&input).unwrap();
+  assert!(normal.candidates.iter().any(|c| c.second_ukeire > 0.0));
+  input.table.policy.lookahead = 1;
+  let fast = decide(&input).unwrap();
+  assert!(input.legal_actions.contains(&fast.action));
+  assert!(
+    fast
+      .candidates
+      .iter()
+      .all(|c| c.second_ukeire == 0.0 && c.second_cost == 0.0)
+  );
+  input.table.policy.lookahead = 3;
+  assert!(decide(&input).is_err());
+  input.table.policy.lookahead = 2;
+  input.table.policy.tenpai_danger_adjustment = 13;
+  assert!(decide(&input).is_err());
+}
+
+#[test]
+fn danger_tuning_moves_real_candidate_borders_in_the_configured_direction() {
+  let corpus: serde_json::Value =
+    serde_json::from_str(include_str!("defence-reference.json")).unwrap();
+  let mut changed = 0;
+  for fixture in corpus["fixtures"].as_array().unwrap().iter().take(32) {
+    let input: Request = serde_json::from_value(fixture["request"].clone()).unwrap();
+    let normal = decide(&input).unwrap();
+    let mut aggressive = input.clone();
+    aggressive.table.policy.tenpai_danger_adjustment = 1;
+    aggressive.table.policy.one_shanten_danger_adjustment = 1;
+    aggressive.table.policy.two_shanten_danger_adjustment = 1;
+    let mut defensive = aggressive.clone();
+    defensive.table.policy.tenpai_danger_adjustment = -1;
+    defensive.table.policy.one_shanten_danger_adjustment = -1;
+    defensive.table.policy.two_shanten_danger_adjustment = -1;
+    let high = decide(&aggressive).unwrap();
+    let low = decide(&defensive).unwrap();
+    for candidate in &normal.candidates {
+      let a = high
+        .candidates
+        .iter()
+        .find(|c| c.tile == candidate.tile)
+        .unwrap();
+      let d = low
+        .candidates
+        .iter()
+        .find(|c| c.tile == candidate.tile)
+        .unwrap();
+      for seat in 0..4 {
+        assert!(d.danger_border[seat] <= candidate.danger_border[seat]);
+        assert!(a.danger_border[seat] >= candidate.danger_border[seat]);
+        changed += usize::from(a.danger_border[seat] != d.danger_border[seat]);
+      }
+    }
+  }
+  assert!(changed > 0);
 }
