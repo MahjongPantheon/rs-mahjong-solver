@@ -1,4 +1,4 @@
-# rs-mahjong-bot
+# rs-mahjong-solver
 
 Rust riichi mahjong decision library, with Node.js CommonJS/ESM and bundler WebAssembly packages.
 The caller supplies a player-visible table snapshot and its legal action alternatives;
